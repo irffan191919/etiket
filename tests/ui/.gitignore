@@ -1,0 +1,12 @@
+vendor/
+uploads/*
+!uploads/.htaccess
+config/config.php
+config/certs/*.key
+*.log
+tests/ui/node_modules/
+tests/ui/test-results/
+tests/ui/report/
+tests/ui/.snapshot.sql
+tests/ui/.uploads-before.json
+tests/smoke/.snapshot.sql

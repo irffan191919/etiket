@@ -1,0 +1,13 @@
+vendor/
+uploads/*
+!uploads/.htaccess
+config/config.php
+config/certs/*.key
+*.log
+
+# Word lock files (created while a .docx is open)
+~$*
+tests/ui/report/
+
+# Playwright dependencies (npm install in tests/ui)
+node_modules/

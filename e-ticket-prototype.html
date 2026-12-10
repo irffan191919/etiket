@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eTicket — Local Government IT Service Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0A2540;
+    --navy-800:#123A5C;
+    --teal-600:#0E7C86;
+    --teal-700:#0B646C;
+    --teal-50:#EAF5F5;
+    --paper:#F5F8F9;
+    --card:#FFFFFF;
+    --ink-900:#16232B;
+    --ink-700:#2B3A45;
+    --ink-400:#6B7C87;
+    --line:#DCE5E9;
+    --gold-600:#9C6B15;
+    --gold-50:#FBF3E4;
+    --gold-line:#EAD9B5;
+    --red-600:#B3261E;
+    --red-50:#FBEAE8;
+    --amber-600:#B7791F;
+    --amber-50:#FBF1E3;
+    --green-600:#2E7D5B;
+    --green-50:#E9F5EF;
+    --radius-sm:5px;
+    --radius-md:8px;
+    --font:'Public Sans',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font);
+    background:var(--paper);
+    color:var(--ink-700);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+  button{font-family:var(--font);}
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--teal-600); outline-offset:2px;
+  }
+  ::placeholder{color:#9AABB4;}
+
+  /* ---------- Prototype-only viewer strip ---------- */
+  #proto-strip{
+    background:#EDF1F3;
+    border-bottom:1px dashed #B9C6CC;
+    padding:9px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:12.5px;
+    color:#54646D;
+    flex-wrap:wrap;
+  }
+  #proto-strip strong{color:#2B3A45; font-weight:600;}
+  .proto-pill-group{display:inline-flex; gap:6px;}
+  .proto-pill{
+    border:1px solid #C6D1D6; background:#fff; color:#54646D;
+    font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:100px; cursor:pointer;
+  }
+  .proto-pill.on{background:var(--navy-950); border-color:var(--navy-950); color:#fff;}
+  .proto-pill:disabled{opacity:.4; cursor:not-allowed;}
+
+  /* ---------- Login ---------- */
+  #login-screen{
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    padding:40px 20px;
+  }
+  .login-card{
+    width:100%; max-width:380px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:36px 34px 30px;
+  }
+  .brandmark{display:flex; align-items:center; gap:10px; margin-bottom:26px;}
+  .brandmark .mark{
+    width:36px; height:36px; border-radius:8px; background:var(--navy-950);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .brandmark .name{font-size:18px; font-weight:700; color:var(--navy-950); letter-spacing:-0.01em;}
+  .brandmark .sub{font-size:11.5px; color:var(--ink-400); margin-top:1px;}
+  .login-card h1{font-size:16px; font-weight:600; margin:0 0 4px; color:var(--ink-900);}
+  .login-card p.lede{font-size:13px; color:var(--ink-400); margin:0 0 22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:13px; font-weight:600; color:var(--ink-700); margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; font-size:14px; padding:10px 12px;
+    border:1px solid var(--line); border-radius:var(--radius-sm);
+    color:var(--ink-900); background:#fff;
+  }
+  .row-between{display:flex; align-items:center; justify-content:space-between; margin:2px 0 20px;}
+  .link-teal{color:var(--teal-700); font-size:13px; font-weight:600; text-decoration:none; cursor:pointer;}
+  .link-teal:hover{text-decoration:underline;}
+  .btn{
+    font-size:14px; font-weight:600; padding:10px 16px;
+    border-radius:var(--radius-sm); border:1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{background:var(--teal-600); color:#fff; width:100%;}
+  .btn-primary:hover{background:var(--teal-700);}
+  .btn-secondary{background:#fff; color:var(--ink-700); border-color:var(--line);}
+  .btn-secondary:hover{background:#F5F8F9;}
+  .btn-gold{background:var(--gold-600); color:#fff;}
+  .btn-gold:hover{background:#815409;}
+  .btn-sm{padding:7px 12px; font-size:13px;}
+  .btn-text{background:none; border:none; color:var(--teal-700); font-weight:600; font-size:13px; cursor:pointer; padding:4px 0;}
+  .btn-text.danger{color:var(--red-600);}
+  .login-foot{
+    margin-top:22px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--ink-400); line-height:1.5;
+  }
+
+  /* ---------- App shell ---------- */
+  #app-shell{display:none; flex:1; min-height:0;}
+  .shell-flex{display:flex; height:100%;}
+  .sidebar{
+    width:262px; flex-shrink:0; background:var(--navy-950); color:#C9D6DC;
+    display:flex; flex-direction:column; min-height:100%;
+  }
+  .sidebar-top{padding:20px 20px 16px; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.08);}
+  .sidebar-top .mark{width:30px; height:30px; border-radius:7px; background:var(--teal-600); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .sidebar-top .name{color:#fff; font-size:15.5px; font-weight:700; letter-spacing:-0.01em;}
+  .sidebar-top .sub{font-size:10.5px; color:#7C93A0; margin-top:1px;}
+  .nav-section{padding-top:14px;}
+  .nav-section-label{
+    padding:8px 20px 6px; font-size:11.5px; font-weight:600; color:#7C93A0;
+    display:flex; align-items:center; gap:8px;
+  }
+  .sw-pill{
+    font-size:10px; font-weight:700; color:var(--gold-600); background:#3A3016;
+    border:1px solid #6B4F15; padding:1px 7px; border-radius:100px; letter-spacing:0.01em;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:11px; padding:9px 20px;
+    font-size:13.8px; font-weight:500; color:#C9D6DC; cursor:pointer;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.05); color:#fff;}
+  .nav-item.active{background:rgba(255,255,255,.07); color:#fff; border-left-color:var(--teal-600);}
+  .nav-item.gold-active.active{border-left-color:var(--gold-600);}
+  .nav-item svg{flex-shrink:0; opacity:.9;}
+  .nav-divider{height:1px; background:rgba(255,255,255,.08); margin:14px 20px;}
+  .gold-rule{margin:14px 0 0; border-top:1px solid rgba(156,107,21,.4);}
+  .sidebar-bottom{margin-top:auto; padding:16px 20px; border-top:1px solid rgba(255,255,255,.08);}
+  .who{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .avatar{width:32px; height:32px; border-radius:100px; background:var(--teal-600); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0;}
+  .who .n{font-size:13.5px; font-weight:600; color:#fff;}
+  .who .r{font-size:11.5px; color:#8CA0AB;}
+  .logout-btn{width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#DCE5E9; font-size:12.5px; font-weight:600; padding:8px; border-radius:var(--radius-sm); cursor:pointer;}
+  .logout-btn:hover{background:rgba(255,255,255,.1);}
+
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    height:60px; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; padding:0 28px; flex-shrink:0;
+  }
+  .topbar h2{font-size:16px; font-weight:700; margin:0; color:var(--ink-900);}
+  .topbar .meta{font-size:12.5px; color:var(--ink-400);}
+  .content{padding:26px 28px 60px; flex:1;}
+  .content-head{margin-bottom:20px;}
+  .content-head h1{font-size:20px; font-weight:700; color:var(--ink-900); margin:0 0 4px;}
+  .content-head p{font-size:13.5px; color:var(--ink-400); margin:0;}
+  .badge-gold-header{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--gold-600); background:var(--gold-50); border:1px solid var(--gold-line); padding:3px 10px; border-radius:100px; margin-left:10px; vertical-align:middle;}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px;}
+  .stat-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md); padding:16px 18px;}
+  .stat-card .stat-value{font-size:28px; font-weight:700; color:var(--navy-950); font-variant-numeric:tabular-nums; line-height:1.1;}
+  .stat-card .stat-label{font-size:12.5px; color:var(--ink-400); margin-top:6px;}
+  .stat-card.warn .stat-value{color:var(--amber-600);}
+  .stat-card.alert .stat-value{color:var(--red-600);}
+
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; margin-bottom:20px;}
+  .panel.gold-edge{border-color:var(--gold-line);}
+  .panel-head{padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;}
+  .panel-head h3{font-size:14.5px; font-weight:700; margin:0; color:var(--ink-900);}
+  .panel-body{padding:6px 0;}
+  .panel-body.pad{padding:18px;}
+
+  table.dtable{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.dtable th{text-align:left; font-weight:600; color:var(--ink-400); font-size:12px; padding:10px 18px; border-bottom:1px solid var(--line); white-space:nowrap;}
+  table.dtable td{padding:12px 18px; border-bottom:1px solid #EBF0F2; color:var(--ink-700); vertical-align:middle;}
+  table.dtable tr:last-child td{border-bottom:none;}
+  table.dtable tbody tr:hover td{background:#FAFCFD;}
+  .tnum{font-variant-numeric:tabular-nums; color:var(--ink-400); font-size:13px;}
+
+  .badge{display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:100px; font-size:12px; font-weight:600; white-space:nowrap;}
+  .badge-high{background:var(--red-50); color:var(--red-600);}
+  .badge-medium{background:var(--amber-50); color:var(--amber-600);}
+  .badge-low{background:var(--green-50); color:var(--green-600);}
+  .badge-open{background:var(--teal-50); color:var(--teal-700);}
+  .badge-progress{background:var(--amber-50); color:var(--amber-600);}
+  .badge-resolved{background:var(--green-50); color:var(--green-600);}
+  .badge-closed{background:#EEF1F3; color:var(--ink-400);}
+  .badge-escalated{background:var(--red-600); color:#fff;}
+  .badge-active{background:var(--green-50); color:var(--green-600);}
+  .badge-inactive{background:#EEF1F3; color:var(--ink-400);}
+  .dot{width:6px; height:6px; border-radius:100px; background:currentColor;}
+
+  .empty{padding:40px 18px; text-align:center; color:var(--ink-400); font-size:13.5px;}
+  .empty strong{display:block; color:var(--ink-700); font-size:14px; margin-bottom:4px;}
+
+  /* Form screen */
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .form-grid .span2{grid-column:1 / -1;}
+  textarea{resize:vertical; min-height:90px; line-height:1.5;}
+  .priority-row{display:flex; gap:10px;}
+  .priority-opt{
+    flex:1; border:1.5px solid var(--line); border-radius:var(--radius-sm);
+    padding:11px; text-align:center; cursor:pointer; font-weight:600; font-size:13.5px; color:var(--ink-400);
+  }
+  .priority-opt.sel-high{border-color:var(--red-600); background:var(--red-50); color:var(--red-600);}
+  .priority-opt.sel-medium{border-color:var(--amber-600); background:var(--amber-50); color:var(--amber-600);}
+  .priority-opt.sel-low{border-color:var(--green-600); background:var(--green-50); color:var(--green-600);}
+  .dropzone{
+    border:1.5px dashed var(--line); border-radius:var(--radius-md); padding:26px;
+    text-align:center; color:var(--ink-400); font-size:13px; background:#FBFCFD;
+  }
+  .dropzone strong{color:var(--teal-700); font-weight:600; cursor:pointer;}
+  .form-actions{display:flex; gap:10px; margin-top:22px; padding-top:18px; border-top:1px solid var(--line);}
+  .success-banner{
+    background:var(--green-50); border:1px solid #BFE3D2; color:var(--green-600);
+    padding:11px 16px; border-radius:var(--radius-sm); font-size:13.5px; font-weight:600; margin-bottom:18px;
+    display:none; align-items:center; gap:8px;
+  }
+  .success-banner.show{display:flex;}
+
+  /* Toolbar / filters */
+  .toolbar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .toolbar input[type=search]{
+    flex:1; min-width:200px; font-size:13.5px; padding:9px 12px;
+    border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff;
+  }
+  .toolbar select{font-size:13px; padding:9px 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fff; color:var(--ink-700);}
+
+  /* Settings screen */
+  .setting-row{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid #EBF0F2;}
+  .setting-row:last-child{border-bottom:none;}
+  .setting-row .st-name{font-size:13.8px; font-weight:600; color:var(--ink-900);}
+  .setting-row .st-desc{font-size:12.5px; color:var(--ink-400); margin-top:2px;}
+  .toggle{position:relative; width:38px; height:22px; flex-shrink:0;}
+  .toggle input{opacity:0; width:0; height:0;}
+  .toggle .track{position:absolute; inset:0; background:#D5DEE2; border-radius:100px; cursor:pointer;}
+  .toggle .track:before{content:""; position:absolute; width:16px; height:16px; left:3px; top:3px; background:#fff; border-radius:100px;}
+  .toggle input:checked + .track{background:var(--teal-600);}
+  .toggle input:checked + .track:before{left:19px;}
+
+  /* Modal */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(10,37,64,.4);
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff; border-radius:var(--radius-md); width:100%; max-width:480px;
+    max-height:88vh; overflow-y:auto; border:1px solid var(--line);
+  }
+  .modal-head{padding:18px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;}
+  .modal-head h3{font-size:15.5px; font-weight:700; margin:0; color:var(--ink-900);}
+  .modal-close{background:none; border:none; cursor:pointer; color:var(--ink-400); font-size:18px; line-height:1; padding:2px;}
+  .modal-body{padding:20px 22px;}
+  .modal-foot{padding:16px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;}
+  .kv-row{display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #EEF2F4; font-size:13.5px;}
+  .kv-row .k{color:var(--ink-400);}
+  .kv-row .v{color:var(--ink-900); font-weight:600; text-align:right;}
+  .helptext{font-size:12px; color:var(--ink-400); margin-top:5px;}
+
+  @media (max-width: 980px){
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .form-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width: 760px){
+    .shell-flex{flex-direction:column;}
+    .sidebar{width:100%; flex-direction:row; flex-wrap:wrap; padding:10px;}
+    .sidebar-top, .sidebar-bottom{display:none;}
+    .nav-section{display:flex; flex-wrap:wrap; padding:0;}
+    .nav-section-label{display:none;}
+    .nav-item{border-left:none; border-radius:100px; padding:7px 12px; font-size:12.5px;}
+    table.dtable{font-size:12.5px;}
+    #global-search{display:none;}
+    .topbar .meta{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="proto-strip">
+  <span><strong>Prototype note</strong> — this bar isn't part of the product. There's no real backend, so sign in with the username <strong>user</strong>, <strong>admin</strong>, or <strong>superadmin</strong> (any password) to see that account's version of eTicket.</span>
+</div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brandmark">
+      <div class="mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 21V10L12 4L20 10V21" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21V14H15V21" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="name">eTicket</div>
+        <div class="sub">Local Government IT Service Management</div>
+      </div>
+    </div>
+    <h1>Sign in to your account</h1>
+    <p class="lede">Use your government-issued credentials.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-user">Username or email</label>
+        <input id="login-user" type="text" placeholder="e.g. aiman.hakim@mbas.gov.my" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <div class="row-between">
+        <span></span>
+        <a class="link-teal" id="forgot-link">Forgot password?</a>
+      </div>
+      <div id="login-error" style="display:none; background:var(--red-50); color:var(--red-600); font-size:13px; font-weight:600; padding:9px 12px; border-radius:var(--radius-sm); margin-bottom:14px;">Incorrect username or password. Please try again.</div>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+    <div class="login-foot">
+      This system is for authorised government personnel only. Unauthorised access is logged and may be subject to disciplinary or legal action. For access issues, contact your department's IT administrator.
+    </div>
+  </div>
+</div>
+
+<div id="app-shell">
+  <div class="shell-flex">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <div class="topbar">
+        <h2 id="topbar-title">Dashboard</h2>
+        <div style="display:flex; align-items:center; gap:16px; flex:1; justify-content:flex-end;">
+          <div class="meta" id="topbar-date"></div>
+          <div style="position:relative; width:220px;">
+            <input type="search" id="global-search" placeholder="Search tickets, people..." style="width:100%; font-size:13px; padding:7px 10px; border:1px solid var(--line); border-radius:100px; background:var(--paper);">
+            <div id="global-search-results" style="display:none; position:absolute; top:36px; right:0; width:320px; background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:0 8px 24px rgba(10,37,64,.12); z-index:40; max-height:320px; overflow-y:auto;"></div>
+          </div>
+          <div style="position:relative;">
+            <button id="notif-bell" style="position:relative; background:none; border:none; cursor:pointer; padding:6px; color:var(--ink-700);" aria-label="Notifications">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0112 0v5l1.7 2.5H4.3L6 14V9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19.5a2 2 0 004 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span id="notif-count" style="display:none; position:absolute; top:2px; right:2px; background:var(--red-600); color:#fff; font-size:10px; font-weight:700; min-width:15px; height:15px; border-radius:100px; align-items:center; justify-content:center;"></span>
+            </button>
+            <div id="notif-panel" style="display:none; position:absolute; top:38px; right:0; width:300px; background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:0 8px 24px rgba(10,37,64,.12); z-index:40;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Data model (in-memory prototype — no backend)
+---------------------------------------------------------------- */
+const DEPARTMENTS = ["Licensing Division","Finance Department","Human Resource Department","Public Works Department","Corporate IT (HQ)"];
+const MODULES = ["Kiosk Rental System","Payroll System","Licensing Portal","HR Portal","Network / Email","Public Works Asset System"];
+
+// Illustrative daily ticket volume for the trend chart (last 14 days ending 2026-09-07).
+// Sep 1–5 spikes to reflect the Public Works network/email outage (see T-1035).
+const TICKET_TREND = [
+  {date:"2026-08-25", value:2}, {date:"2026-08-26", value:1}, {date:"2026-08-27", value:3},
+  {date:"2026-08-28", value:2}, {date:"2026-08-29", value:3}, {date:"2026-08-30", value:1},
+  {date:"2026-08-31", value:0}, {date:"2026-09-01", value:4, spike:true}, {date:"2026-09-02", value:5, spike:true},
+  {date:"2026-09-03", value:6, spike:true}, {date:"2026-09-04", value:5, spike:true}, {date:"2026-09-05", value:7, spike:true},
+  {date:"2026-09-06", value:4}, {date:"2026-09-07", value:3},
+];
+
+const CURRENT = {
+  user: { name:"Aiman Hakim", role:"User", dept:"Licensing Division", email:"aiman.hakim@mbas.gov.my", phone:"012-345 6789" },
+  admin: { name:"Nurul Izzah", role:"Admin", dept:"Licensing Division", email:"nurul.izzah@mbas.gov.my", phone:"012-987 6543" },
+  superadmin: { name:"Farid Rahman", role:"Super Admin", dept:"Corporate IT (HQ)", email:"farid.rahman@mbas.gov.my", phone:"013-112 2334" },
+};
+
+let nextTicketNum = 1043;
+const state = {
+  screen: "login",
+  role: "user",
+  auditSearch: "",
+  selectedTicketIds: new Set(),
+  tickets: [
+    {id:"T-1042", module:"Kiosk Rental System", priority:"High", status:"Open", submittedBy:"Aiman Hakim", dept:"Licensing Division", date:"2026-09-05", description:"Unable to generate a rental invoice for kiosk #14 — the page freezes at the confirmation step.", steps:"1. Open kiosk #14 record\n2. Click \"Generate invoice\"\n3. Page becomes unresponsive", resolution:"", assignedTo:"", history:[{ts:"2026-09-05 09:14", actor:"Aiman Hakim", note:"Ticket submitted."}]},
+    {id:"T-1039", module:"Payroll System", priority:"Medium", status:"In Progress", submittedBy:"Siti Aminah", dept:"Finance Department", date:"2026-09-04", description:"Overtime hours from August are not reflected in the September payroll run.", steps:"1. Open Payroll > September batch\n2. Check overtime column for staff with August OT\n3. Values show as zero", resolution:"Checking the OT import job logs with the vendor.", assignedTo:"Chong Wei Ming", history:[{ts:"2026-09-04 10:02", actor:"Siti Aminah", note:"Ticket submitted."},{ts:"2026-09-04 13:40", actor:"Chong Wei Ming", note:"Assigned to Chong Wei Ming."},{ts:"2026-09-05 11:02", actor:"Chong Wei Ming", note:"Status changed to In Progress."}]},
+    {id:"T-1037", module:"Licensing Portal", priority:"Low", status:"Resolved", submittedBy:"Nurul Izzah", dept:"Licensing Division", date:"2026-09-02", description:"Applicant photos occasionally fail to upload on first try.", steps:"1. Open new application form\n2. Attach a photo over 2MB\n3. Upload spinner never completes", resolution:"Cleared CDN cache; issue was a stale asset on the upload endpoint. Confirmed fixed with the reporter.", assignedTo:"Nurul Izzah", history:[{ts:"2026-09-02 08:55", actor:"Nurul Izzah", note:"Ticket submitted."},{ts:"2026-09-02 10:15", actor:"Nurul Izzah", note:"Status changed to Resolved."}]},
+    {id:"T-1035", module:"Network / Email", priority:"High", status:"Open", submittedBy:"Hafiz Iskandar", dept:"Public Works Department", date:"2026-09-01", description:"Entire site office cannot send outgoing email since this morning.", steps:"1. Compose new email\n2. Click send\n3. \"Relay access denied\" error appears", resolution:"", assignedTo:"Devi Shankar", history:[{ts:"2026-09-01 08:10", actor:"Hafiz Iskandar", note:"Ticket submitted."},{ts:"2026-09-01 09:00", actor:"Devi Shankar", note:"Assigned to Devi Shankar."}]},
+    {id:"T-1030", module:"HR Portal", priority:"Medium", status:"Closed", submittedBy:"Mei Ling", dept:"Human Resource Department", date:"2026-08-29", description:"New hire cannot see her leave balance.", steps:"1. Log in as new staff\n2. Open Leave > Balance\n3. Shows \"No record found\"", resolution:"Access rights were not provisioned during onboarding. Corrected and verified with staff.", assignedTo:"", history:[{ts:"2026-08-29 09:30", actor:"Mei Ling", note:"Ticket submitted."},{ts:"2026-08-29 15:00", actor:"System", note:"Status changed to Closed."}]},
+    {id:"T-1028", module:"Kiosk Rental System", priority:"Low", status:"In Progress", submittedBy:"Aiman Hakim", dept:"Licensing Division", date:"2026-08-27", description:"Sales report CSV export is missing the tax column.", steps:"1. Go to Reports > Sales\n2. Export CSV\n3. Compare against on-screen table", resolution:"Confirmed with vendor, fix scheduled for next release.", assignedTo:"Nurul Izzah", history:[{ts:"2026-08-27 14:20", actor:"Aiman Hakim", note:"Ticket submitted."}]},
+    {id:"T-1024", module:"Network / Email", priority:"Medium", status:"Resolved", submittedBy:"Farid Rahman", dept:"Corporate IT (HQ)", date:"2026-08-20", description:"VPN certificate expiring soon for remote site offices.", steps:"1. Attempt VPN connection from site office\n2. Certificate warning shown", resolution:"Renewed and redeployed certificate to all site gateways.", assignedTo:"", history:[{ts:"2026-08-20 08:00", actor:"Farid Rahman", note:"Ticket submitted."},{ts:"2026-08-20 16:45", actor:"Farid Rahman", note:"Status changed to Resolved."}]},
+  ],
+  users: [
+    {name:"Aiman Hakim", email:"aiman.hakim@mbas.gov.my", phone:"012-345 6789", dept:"Licensing Division", status:"Active"},
+    {name:"Siti Nur Aisyah", email:"aisyah.nur@mbas.gov.my", phone:"012-221 4455", dept:"Licensing Division", status:"Active"},
+    {name:"Rosli Ahmad", email:"rosli.ahmad@mbas.gov.my", phone:"012-778 3311", dept:"Licensing Division", status:"Inactive"},
+    {name:"Siti Aminah", email:"siti.aminah@mbas.gov.my", phone:"013-556 7788", dept:"Finance Department", status:"Active"},
+    {name:"Kumaresan Vellu", email:"kumaresan.v@mbas.gov.my", phone:"013-990 1122", dept:"Finance Department", status:"Active"},
+    {name:"Mei Ling", email:"mei.ling@mbas.gov.my", phone:"019-334 5566", dept:"Human Resource Department", status:"Active"},
+    {name:"Hafiz Iskandar", email:"hafiz.iskandar@mbas.gov.my", phone:"019-887 6655", dept:"Public Works Department", status:"Active"},
+  ],
+  admins: [
+    {name:"Nurul Izzah", email:"nurul.izzah@mbas.gov.my", phone:"012-987 6543", dept:"Licensing Division", status:"Active"},
+    {name:"Chong Wei Ming", email:"chong.weiming@mbas.gov.my", phone:"013-223 4499", dept:"Finance Department", status:"Active"},
+    {name:"Devi Shankar", email:"devi.shankar@mbas.gov.my", phone:"019-445 2299", dept:"Public Works Department", status:"Active"},
+  ],
+  settings: {
+    modules: {"Kiosk Rental System":true, "Payroll System":true, "Licensing Portal":true, "HR Portal":true, "Public Works Asset System":false},
+    require2fa: false,
+    passwordLength: "8",
+    sessionTimeout: "30",
+  },
+  auditLog: [
+    {ts:"2026-09-07 00:00", user:"System", action:"Auto-escalated overdue high-priority ticket to Super Admin", target:"T-1035", dept:"Public Works Department"},
+    {ts:"2026-09-06 09:12", user:"Farid Rahman", action:"Updated password policy", target:"Security settings", dept:"Corporate IT (HQ)"},
+    {ts:"2026-09-05 16:40", user:"Nurul Izzah", action:"Deactivated user account", target:"Rosli Ahmad", dept:"Licensing Division"},
+    {ts:"2026-09-05 11:02", user:"Chong Wei Ming", action:"Updated ticket status to In Progress", target:"T-1039", dept:"Finance Department"},
+    {ts:"2026-09-04 14:55", user:"Farid Rahman", action:"Added admin account", target:"Devi Shankar", dept:"Public Works Department"},
+    {ts:"2026-09-03 08:20", user:"System", action:"Automatic database backup completed", target:"Production database", dept:"Corporate IT (HQ)"},
+    {ts:"2026-09-02 10:15", user:"Nurul Izzah", action:"Marked ticket as Resolved", target:"T-1037", dept:"Licensing Division"},
+    {ts:"2026-08-29 15:30", user:"Mei Ling", action:"Signed in", target:"—", dept:"Human Resource Department"},
+  ],
+};
+
+/* ---------------------------------------------------------------
+   Icons
+---------------------------------------------------------------- */
+const ICON = {
+  dashboard:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2" stroke="currentColor" stroke-width="1.7"/></svg>',
+  submit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.5V15.5M8.5 12H15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  tickets:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  profile:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1.4-3.6 4.4-5.5 7.5-5.5s6.1 1.9 7.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  manageTickets:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M8 4h8v3H8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 7h12v13H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 13l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  manageUsers:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="2.7" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c1-2.9 3-4.4 5.5-4.4s4.5 1.5 5.5 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9" r="2" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 14.7c2.1.2 3.6 1.5 4.4 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  settings:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2.3M12 18.2v2.3M20.5 12h-2.3M5.8 12H3.5M17.7 6.3l-1.6 1.6M7.9 16.1l-1.6 1.6M17.7 17.7l-1.6-1.6M7.9 7.9L6.3 6.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  manageAdmins:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l7 2.6v5.4c0 4.4-2.9 7.7-7 8.9-4.1-1.2-7-4.5-7-8.9V6.1l7-2.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.3 12l1.9 1.9 3.5-3.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  audit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+};
+
+/* ---------------------------------------------------------------
+   Helpers
+---------------------------------------------------------------- */
+function cu(){ return CURRENT[state.role]; }
+function initials(name){ return name.split(" ").map(p=>p[0]).slice(0,2).join("").toUpperCase(); }
+function priorityBadge(p){ return `<span class="badge badge-${p.toLowerCase()}"><span class="dot"></span>${p}</span>`; }
+function statusBadge(s){
+  const map = {"Open":"badge-open","In Progress":"badge-progress","Resolved":"badge-resolved","Closed":"badge-closed"};
+  return `<span class="badge ${map[s]}"><span class="dot"></span>${s}</span>`;
+}
+function statusActiveBadge(s){
+  return s==="Active" ? `<span class="badge badge-active"><span class="dot"></span>Active</span>` : `<span class="badge badge-inactive"><span class="dot"></span>Inactive</span>`;
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function todayLabel(){
+  return new Date("2026-09-07").toLocaleDateString("en-GB", { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+const TODAY = new Date("2026-09-07T17:00:00");
+function nowTime(){ return TODAY.toTimeString().slice(0,5); }
+function daysSince(dateStr){ return Math.floor((TODAY - new Date(dateStr+"T00:00:00")) / 86400000); }
+function isOverdue(t){
+  return t.priority==="High" && (t.status==="Open"||t.status==="In Progress") && daysSince(t.date) >= 2;
+}
+function isEscalated(t){
+  return t.priority==="High" && (t.status==="Open"||t.status==="In Progress") && daysSince(t.date) >= 4;
+}
+function overdueTag(t){
+  if(isEscalated(t)) return `<span class="badge badge-escalated" style="margin-left:5px;">Escalated</span>`;
+  if(isOverdue(t)) return `<span class="badge badge-high" style="margin-left:5px;">Overdue</span>`;
+  return "";
+}
+function staffOptionsForDept(dept){
+  return [...state.users.filter(u=>u.dept===dept), ...state.admins.filter(a=>a.dept===dept)];
+}
+function downloadCsv(filename, rows, columns){
+  const header = columns.map(c=>c.label).join(",");
+  const lines = rows.map(r => columns.map(c => `"${String(c.value(r)).replace(/"/g,'""')}"`).join(","));
+  const csv = [header, ...lines].join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function formatShortDate(dateStr){
+  return new Date(dateStr+"T00:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+}
+function renderTrendChart(data){
+  const w = 640, h = 170, padL = 8, padR = 8, padT = 10, padB = 26;
+  const maxVal = Math.max(...data.map(d=>d.value), 1);
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const gap = 6;
+  const barW = (chartW - gap*(data.length-1)) / data.length;
+  const baselineY = padT + chartH;
+  const bars = data.map((d,i)=>{
+    const barH = (d.value / maxVal) * chartH;
+    const x = padL + i*(barW+gap);
+    const y = baselineY - barH;
+    const fill = d.spike ? "var(--red-600)" : "var(--teal-600)";
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(barH,2).toFixed(1)}" rx="2" style="fill:${fill};"><title>${formatShortDate(d.date)}: ${d.value} ticket${d.value===1?"":"s"} opened</title></rect>`;
+  }).join("");
+  const labels = data.map((d,i)=>{
+    if(i % 2 !== 0) return "";
+    const x = padL + i*(barW+gap) + barW/2;
+    return `<text x="${x.toFixed(1)}" y="${h-8}" font-size="9.5" style="fill:var(--ink-400); font-family:'Public Sans',sans-serif;" text-anchor="middle">${formatShortDate(d.date)}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:150px; display:block;">
+    <line x1="${padL}" y1="${baselineY}" x2="${w-padR}" y2="${baselineY}" style="stroke:var(--line); stroke-width:1;"/>
+    ${bars}${labels}
+  </svg>`;
+}
+
+function getNotifications(){
+  const role = state.role, c = cu();
+  const items = [];
+  if(role==="user"){
+    state.tickets.filter(t=>t.submittedBy===c.name).forEach(t=>{
+      const last = t.history[t.history.length-1];
+      if(last && last.note !== "Ticket submitted.") items.push({text:`${t.id}: ${last.note}`, when:last.ts});
+    });
+  } else if(role==="admin"){
+    const dept = state.tickets.filter(t=>t.dept===c.dept);
+    const overdue = dept.filter(isOverdue).length;
+    const open = dept.filter(t=>t.status==="Open").length;
+    if(overdue>0) items.push({text:`${overdue} overdue high-priority ticket${overdue>1?"s":""} in ${c.dept}`, when:"Now"});
+    if(open>0) items.push({text:`${open} ticket${open>1?"s":""} awaiting first response`, when:"Today"});
+  } else {
+    const escalatedAll = state.tickets.filter(isEscalated);
+    const overdueAll = state.tickets.filter(t=>isOverdue(t) && !isEscalated(t));
+    if(escalatedAll.length>0) items.push({text:`${escalatedAll.length} ticket${escalatedAll.length>1?"s":""} auto-escalated for your review`, when:"Now"});
+    if(overdueAll.length>0) items.push({text:`${overdueAll.length} overdue high-priority ticket${overdueAll.length>1?"s":""} across departments`, when:"Now"});
+    items.push({text:"Automatic database backup completed", when:"2026-09-07 03:00"});
+  }
+  return items;
+}
+
+/* ---------------------------------------------------------------
+   Sidebar
+---------------------------------------------------------------- */
+const SCREEN_LABELS = {
+  dashboard:"Dashboard", submit:"Submit ticket", tickets:"My tickets",
+  profile:"Profile", "manage-tickets":"Manage tickets", "manage-users":"Manage users",
+  settings:"System settings", "manage-admins":"Manage admins", "audit-log":"Audit log",
+};
+
+function renderSidebar(){
+  const role = state.role;
+  const c = cu();
+  const isAdminPlus = role==="admin" || role==="superadmin";
+  const isSuper = role==="superadmin";
+
+  let html = `
+    <div class="sidebar-top">
+      <div class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 21V10L12 4L20 10V21" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 21V14H15V21" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+      <div><div class="name">eTicket</div><div class="sub">IT Service Management</div></div>
+    </div>
+    <div class="nav-section">
+      ${navItem("dashboard","dashboard","Dashboard")}
+      ${role==="user" ? navItem("submit","submit","Submit ticket") : ""}
+      ${role==="user" ? navItem("tickets","tickets","My tickets") : ""}
+      ${navItem("profile","profile","Profile")}
+    </div>`;
+
+  if(isAdminPlus){
+    html += `
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Department tools</div>
+        ${navItem("manage-tickets","manageTickets","Manage tickets")}
+        ${navItem("manage-users","manageUsers","Manage users")}
+      </div>`;
+  }
+
+  if(isSuper){
+    html += `
+      <div class="nav-section" style="margin-top:2px;">
+        <div class="gold-rule"></div>
+        <div class="nav-section-label"><span>System administration</span><span class="sw-pill">System-wide</span></div>
+        ${navItem("settings","settings","System settings", true)}
+        ${navItem("manage-admins","manageAdmins","Manage admins", true)}
+        ${navItem("audit-log","audit","Audit log", true)}
+      </div>`;
+  }
+
+  html += `
+    <div class="sidebar-bottom">
+      <div class="who">
+        <div class="avatar">${initials(c.name)}</div>
+        <div>
+          <div class="n">${c.name}</div>
+          <div class="r">${c.role} · ${c.dept}</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logout-btn">Sign out</button>
+    </div>`;
+
+  document.getElementById("sidebar").innerHTML = html;
+  document.getElementById("logout-btn").addEventListener("click", doLogout);
+}
+
+function navItem(screenKey, iconKey, label, gold){
+  const active = state.screen===screenKey ? "active" : "";
+  const goldClass = gold ? "gold-active" : "";
+  return `<div class="nav-item ${active} ${goldClass}" data-nav="${screenKey}">${ICON[iconKey]}<span>${label}</span></div>`;
+}
+
+/* ---------------------------------------------------------------
+   Screen renderers
+---------------------------------------------------------------- */
+function renderContent(){
+  document.getElementById("topbar-title").textContent = SCREEN_LABELS[state.screen] || "Dashboard";
+  document.getElementById("topbar-date").textContent = `${cu().dept} · ${todayLabel()}`;
+  const el = document.getElementById("content");
+
+  const renderers = {
+    dashboard: renderDashboard, submit: renderSubmit, tickets: renderTickets,
+    profile: renderProfile, "manage-tickets": renderManageTickets,
+    "manage-users": renderManageUsers, settings: renderSettings,
+    "manage-admins": renderManageAdmins, "audit-log": renderAuditLog,
+  };
+  el.innerHTML = (renderers[state.screen] || renderDashboard)();
+  attachContentHandlers();
+  renderNotifPanel();
+}
+
+function renderNotifPanel(){
+  const items = getNotifications();
+  const countEl = document.getElementById("notif-count");
+  const panelEl = document.getElementById("notif-panel");
+  if(!countEl || !panelEl) return;
+  countEl.style.display = items.length>0 ? "flex" : "none";
+  countEl.textContent = items.length;
+  panelEl.innerHTML = items.length===0
+    ? `<div style="padding:16px; font-size:13px; color:var(--ink-400);">No new notifications.</div>`
+    : `<div style="padding:12px 14px; font-size:12.5px; font-weight:700; color:var(--ink-400); border-bottom:1px solid var(--line);">Notifications</div>` +
+      items.map(n=>`<div style="padding:11px 14px; border-bottom:1px solid #EEF2F4; font-size:13px;"><div style="color:var(--ink-900); font-weight:600;">${escapeHtml(n.text)}</div><div style="color:var(--ink-400); font-size:11.5px; margin-top:2px;">${n.when}</div></div>`).join("");
+}
+
+function renderDashboard(){
+  const role = state.role;
+  const c = cu();
+
+  if(role==="user"){
+    const mine = state.tickets.filter(t=>t.submittedBy===c.name);
+    const open = mine.filter(t=>t.status==="Open"||t.status==="In Progress").length;
+    const resolved = mine.filter(t=>t.status==="Resolved"||t.status==="Closed").length;
+    return `
+      <div class="content-head"><h1>Welcome back, ${c.name.split(" ")[0]}</h1><p>Here's the status of the tickets you've raised.</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value">${mine.length}</div><div class="stat-label">Tickets you've submitted</div></div>
+        <div class="stat-card warn"><div class="stat-value">${open}</div><div class="stat-label">Still open or in progress</div></div>
+        <div class="stat-card"><div class="stat-value">${resolved}</div><div class="stat-label">Resolved or closed</div></div>
+        <div class="stat-card"><div class="stat-value">1</div><div class="stat-label">Task assigned to you</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Recent ticket status</h3><button class="btn-text" data-nav="tickets">View all tickets</button></div>
+        <div class="panel-body">${ticketRows(mine.slice(0,5), {showSubmitter:false, showDept:false})}</div>
+      </div>`;
+  }
+
+  if(role==="admin"){
+    const dept = state.tickets.filter(t=>t.dept===c.dept);
+    const open = dept.filter(t=>t.status==="Open").length;
+    const inProgress = dept.filter(t=>t.status==="In Progress").length;
+    const overdue = dept.filter(isOverdue).length;
+    const activeUsers = state.users.filter(u=>u.dept===c.dept && u.status==="Active").length;
+    return `
+      <div class="content-head"><h1>${c.dept} overview</h1><p>Ticket and staff activity for your department.</p></div>
+      <div class="stat-grid">
+        <div class="stat-card alert"><div class="stat-value">${open}</div><div class="stat-label">Open tickets awaiting action</div></div>
+        <div class="stat-card warn"><div class="stat-value">${inProgress}</div><div class="stat-label">In progress</div></div>
+        <div class="stat-card ${overdue>0?'alert':''}"><div class="stat-value">${overdue}</div><div class="stat-label">Overdue (high priority, 2+ days)</div></div>
+        <div class="stat-card"><div class="stat-value">${activeUsers}</div><div class="stat-label">Active users in department</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Tickets needing your attention</h3><button class="btn-text" data-nav="manage-tickets">Manage tickets</button></div>
+        <div class="panel-body">${ticketRows(dept.filter(t=>t.status!=="Closed").slice(0,5), {showSubmitter:true, showDept:false})}</div>
+      </div>`;
+  }
+
+  // superadmin
+  const all = state.tickets;
+  const openAll = all.filter(t=>t.status==="Open").length;
+  const overdueAll = all.filter(isOverdue).length;
+  const escalated = all.filter(isEscalated);
+  const totalDepts = DEPARTMENTS.length;
+  const activeAdmins = state.admins.filter(a=>a.status==="Active").length;
+  const byDept = DEPARTMENTS.map(d=>({
+    dept:d,
+    open: all.filter(t=>t.dept===d && (t.status==="Open"||t.status==="In Progress")).length,
+    total: all.filter(t=>t.dept===d).length,
+  }));
+  return `
+    <div class="content-head"><h1>System-wide overview<span class="badge-gold-header">System-wide</span></h1><p>Ticket volume and system health across every department.</p></div>
+    <div class="stat-grid">
+      <div class="stat-card alert"><div class="stat-value">${openAll}</div><div class="stat-label">Open tickets, all departments</div></div>
+      <div class="stat-card ${overdueAll>0?'alert':''}"><div class="stat-value">${overdueAll}</div><div class="stat-label">Overdue high-priority tickets</div></div>
+      <div class="stat-card"><div class="stat-value">${activeAdmins}</div><div class="stat-label">Active department admins</div></div>
+      <div class="stat-card"><div class="stat-value">99.8%</div><div class="stat-label">Platform uptime (30 days)</div></div>
+    </div>
+    ${escalated.length>0 ? `
+    <div class="panel gold-edge" style="border-color:var(--red-600);">
+      <div class="panel-head"><h3>Escalated tickets<span class="badge badge-escalated" style="margin-left:8px;">${escalated.length}</span></h3><span class="sw-pill" style="color:var(--red-600); background:#3A1616; border-color:#6B2015;">Needs your review</span></div>
+      <div class="panel-body">${ticketRows(escalated, {showSubmitter:true, showDept:true})}</div>
+    </div>` : ""}
+    <div class="panel">
+      <div class="panel-head"><h3>Ticket volume — last 14 days</h3></div>
+      <div class="panel-body pad">
+        ${renderTrendChart(TICKET_TREND)}
+        <div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; color:var(--ink-400);">
+          <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:9px; height:9px; border-radius:2px; background:var(--red-600); display:inline-block;"></span>Above-average day</span>
+        </div>
+        <p style="font-size:13px; color:var(--ink-700); margin:12px 0 0;">Volume spiked Sep 1–5, largely from the Public Works Department network and email outage (see <span style="font-weight:600;">T-1035</span>).</p>
+      </div>
+    </div>
+    <div class="panel gold-edge">
+      <div class="panel-head"><h3>System health summary</h3><span class="sw-pill">System-wide</span></div>
+      <div class="panel-body pad">
+        <div class="kv-row"><span class="k">Application servers</span><span class="v" style="color:var(--green-600)">Operational</span></div>
+        <div class="kv-row"><span class="k">Database</span><span class="v" style="color:var(--green-600)">Operational</span></div>
+        <div class="kv-row"><span class="k">Last automated backup</span><span class="v">2026-09-07, 03:00</span></div>
+        <div class="kv-row"><span class="k">Modules currently disabled</span><span class="v">${Object.entries(state.settings.modules).filter(([,v])=>!v).map(([k])=>k).join(", ") || "None"}</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Open tickets by department</h3><button class="btn-text" data-nav="manage-tickets">View all tickets</button></div>
+      <div class="panel-body">
+        <table class="dtable"><thead><tr><th>Department</th><th>Open / in progress</th><th>Total tickets</th></tr></thead>
+        <tbody>${byDept.map(d=>`<tr><td>${d.dept}</td><td class="tnum">${d.open}</td><td class="tnum">${d.total}</td></tr>`).join("")}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function ticketRows(list, opts){
+  if(list.length===0){
+    return `<div class="empty"><strong>No tickets to show</strong>Nothing here right now — check back later.</div>`;
+  }
+  return `<table class="dtable"><thead><tr>
+    <th>Ticket</th><th>Module</th><th>Priority</th><th>Status</th>
+    ${opts.showSubmitter?"<th>Submitted by</th>":""}${opts.showDept?"<th>Department</th>":""}<th>Date</th>
+  </tr></thead><tbody>
+  ${list.map(t=>`<tr>
+    <td>${t.id}</td><td>${t.module}</td><td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}${overdueTag(t)}</td>
+    ${opts.showSubmitter?`<td>${t.submittedBy}</td>`:""}${opts.showDept?`<td>${t.dept}</td>`:""}
+    <td class="tnum">${t.date}</td>
+  </tr>`).join("")}
+  </tbody></table>`;
+}
+
+function renderSubmit(){
+  return `
+    <div class="content-head"><h1>Submit a ticket</h1><p>Report a system problem to your IT team.</p></div>
+    <div class="success-banner" id="submit-success">Ticket submitted. Your IT team has been notified.</div>
+    <div class="panel"><div class="panel-body pad">
+      <form id="ticket-form">
+        <div class="form-grid">
+          <div class="field span2">
+            <label for="f-module">System or module affected</label>
+            <input id="f-module" type="text" list="module-list" placeholder="e.g. Kiosk Rental System" autocomplete="off" required>
+            <datalist id="module-list">${MODULES.map(m=>`<option value="${m}">`).join("")}</datalist>
+          </div>
+          <div class="field span2">
+            <label>Priority level</label>
+            <div class="priority-row" id="priority-row">
+              <div class="priority-opt" data-priority="High">High</div>
+              <div class="priority-opt sel-medium" data-priority="Medium">Medium</div>
+              <div class="priority-opt" data-priority="Low">Low</div>
+            </div>
+          </div>
+          <div class="field span2">
+            <label for="f-desc">Problem description</label>
+            <textarea id="f-desc" placeholder="What happened? What did you expect to happen instead?" required></textarea>
+          </div>
+          <div class="field span2">
+            <label for="f-steps">Steps to reproduce</label>
+            <textarea id="f-steps" placeholder="1. Go to...&#10;2. Click...&#10;3. See error"></textarea>
+          </div>
+          <div class="field span2">
+            <label>Screenshot (optional)</label>
+            <div class="dropzone"><strong>Choose a file</strong> or drag and drop a screenshot here — PNG or JPG, up to 5MB.</div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Submit ticket</button>
+          <button type="button" class="btn btn-secondary" id="reset-form">Clear form</button>
+        </div>
+      </form>
+    </div></div>`;
+}
+
+function renderTickets(){
+  const c = cu();
+  const list = state.tickets.filter(t=>t.submittedBy===c.name);
+  return `
+    <div class="content-head"><h1>My tickets</h1><p>Tickets you've personally submitted.</p></div>
+    <div class="panel"><div class="panel-body">${ticketTableWithActions(list, {showSubmitter:false, showDept:false, canManage:false})}</div></div>`;
+}
+
+function scopedManageTicketsList(){
+  const role = state.role, c = cu();
+  return role==="admin" ? state.tickets.filter(t=>t.dept===c.dept) : state.tickets;
+}
+
+function renderManageTickets(){
+  state.selectedTicketIds.clear();
+  const role = state.role;
+  const showDept = role==="superadmin";
+  const heading = "Manage tickets";
+  const sub = role==="admin" ? `All tickets raised within ${cu().dept}.` : "Tickets from every department.";
+  return `
+    <div class="content-head"><h1>${heading}${role==="superadmin"?'<span class="badge-gold-header" style="color:var(--teal-700);background:var(--teal-50);border-color:#BEE0E2;">All departments</span>':""}</h1><p>${sub}</p></div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search by ticket ID, module, or submitter" id="ticket-search">
+      <select id="status-filter">
+        <option value="">All statuses</option>
+        <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" id="export-tickets-csv">Export CSV</button>
+    </div>
+    <div id="bulk-bar-slot"></div>
+    <div class="panel"><div class="panel-body" id="manage-tickets-body"></div></div>`;
+}
+
+function currentFilteredManageList(){
+  const search = document.getElementById("ticket-search");
+  const statusFilter = document.getElementById("status-filter");
+  const q = (search?.value||"").toLowerCase();
+  const st = statusFilter?.value||"";
+  return scopedManageTicketsList().filter(t =>
+    (!q || t.id.toLowerCase().includes(q) || t.module.toLowerCase().includes(q) || t.submittedBy.toLowerCase().includes(q)) && (!st || t.status===st)
+  );
+}
+
+function updateManageTicketsBody(){
+  const list = currentFilteredManageList();
+  const showDept = state.role==="superadmin";
+  document.getElementById("manage-tickets-body").innerHTML = ticketTableWithActions(list, {showSubmitter:true, showDept, canManage:true, showAssignee:true, bulk:true});
+  document.getElementById("bulk-bar-slot").innerHTML = renderBulkBar();
+  wireManageTicketsBody();
+}
+
+function wireManageTicketsBody(){
+  document.querySelectorAll("#manage-tickets-body [data-open-ticket]").forEach(el=>{
+    el.addEventListener("click", ()=>openTicketModal(el.getAttribute("data-open-ticket")));
+  });
+  document.querySelectorAll(".ticket-select").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const id = cb.getAttribute("data-ticket-id");
+      if(cb.checked) state.selectedTicketIds.add(id); else state.selectedTicketIds.delete(id);
+      updateManageTicketsBody();
+    });
+  });
+  const selectAll = document.getElementById("select-all-tickets");
+  if(selectAll){
+    const list = currentFilteredManageList();
+    selectAll.checked = list.length>0 && list.every(t=>state.selectedTicketIds.has(t.id));
+    selectAll.addEventListener("change", ()=>{
+      if(selectAll.checked) list.forEach(t=>state.selectedTicketIds.add(t.id));
+      else list.forEach(t=>state.selectedTicketIds.delete(t.id));
+      updateManageTicketsBody();
+    });
+  }
+  const ts = ()=>"2026-09-07 "+nowTime();
+  const reassignBtn = document.getElementById("bulk-reassign-btn");
+  if(reassignBtn){
+    reassignBtn.addEventListener("click", ()=>{
+      const sel = document.getElementById("bulk-reassign-select");
+      const name = sel.value;
+      if(!name) return;
+      const stamp = ts(); const ids = [...state.selectedTicketIds];
+      ids.forEach(id=>{
+        const t = state.tickets.find(x=>x.id===id);
+        if(t){ t.assignedTo = name; t.history.push({ts:stamp, actor:cu().name, note:`Assigned to ${name}.`}); }
+      });
+      state.auditLog.unshift({ts:stamp, user:cu().name, action:`Bulk-assigned ${ids.length} ticket${ids.length>1?"s":""} to ${name}`, target:ids.join(", "), dept:cu().dept});
+      state.selectedTicketIds.clear();
+      updateManageTicketsBody();
+    });
+  }
+  const resolveBtn = document.getElementById("bulk-resolve-btn");
+  if(resolveBtn){
+    resolveBtn.addEventListener("click", ()=>{
+      const stamp = ts(); const ids = [...state.selectedTicketIds];
+      ids.forEach(id=>{
+        const t = state.tickets.find(x=>x.id===id);
+        if(t && t.status!=="Resolved"){ t.status="Resolved"; t.history.push({ts:stamp, actor:cu().name, note:"Status changed to Resolved."}); }
+      });
+      state.auditLog.unshift({ts:stamp, user:cu().name, action:`Bulk-marked ${ids.length} ticket${ids.length>1?"s":""} as Resolved`, target:ids.join(", "), dept:cu().dept});
+      state.selectedTicketIds.clear();
+      updateManageTicketsBody();
+    });
+  }
+  const closeBtn = document.getElementById("bulk-close-btn");
+  if(closeBtn){
+    closeBtn.addEventListener("click", ()=>{
+      const stamp = ts(); const ids = [...state.selectedTicketIds];
+      ids.forEach(id=>{
+        const t = state.tickets.find(x=>x.id===id);
+        if(t && t.status!=="Closed"){ t.status="Closed"; t.history.push({ts:stamp, actor:cu().name, note:"Status changed to Closed."}); }
+      });
+      state.auditLog.unshift({ts:stamp, user:cu().name, action:`Bulk-closed ${ids.length} ticket${ids.length>1?"s":""}`, target:ids.join(", "), dept:cu().dept});
+      state.selectedTicketIds.clear();
+      updateManageTicketsBody();
+    });
+  }
+  const clearBtn = document.getElementById("bulk-clear-btn");
+  if(clearBtn) clearBtn.addEventListener("click", ()=>{ state.selectedTicketIds.clear(); updateManageTicketsBody(); });
+}
+
+function renderBulkBar(){
+  const n = state.selectedTicketIds.size;
+  if(n===0) return "";
+  const ids = [...state.selectedTicketIds];
+  const depts = [...new Set(ids.map(id => state.tickets.find(t=>t.id===id)?.dept).filter(Boolean))];
+  const sameDept = depts.length===1;
+  const staff = sameDept ? staffOptionsForDept(depts[0]) : [];
+  return `
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--teal-50); border:1px solid #BEE0E2; border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:14px;">
+      <strong style="font-size:13.5px; color:var(--teal-700);">${n} selected</strong>
+      <select id="bulk-reassign-select" ${sameDept?"":"disabled"} title="${sameDept?"":"Select tickets from the same department to reassign together"}">
+        <option value="">${sameDept?"Reassign to...":"Mixed departments"}</option>
+        ${staff.map(s=>`<option value="${escapeHtml(s.name)}">${s.name}</option>`).join("")}
+      </select>
+      <button class="btn btn-secondary btn-sm" id="bulk-reassign-btn" ${sameDept?"":"disabled"}>Reassign</button>
+      <button class="btn btn-secondary btn-sm" id="bulk-resolve-btn">Mark resolved</button>
+      <button class="btn btn-secondary btn-sm" id="bulk-close-btn">Close selected</button>
+      <button class="btn-text" id="bulk-clear-btn" style="margin-left:auto;">Clear selection</button>
+    </div>`;
+}
+
+function ticketTableWithActions(list, opts){
+  if(list.length===0){
+    return `<div class="empty"><strong>No tickets to show</strong>Nothing matches right now.</div>`;
+  }
+  return `<table class="dtable"><thead><tr>
+    ${opts.bulk?`<th style="width:32px;"><input type="checkbox" id="select-all-tickets"></th>`:""}
+    <th>Ticket</th><th>Module</th><th>Priority</th><th>Status</th>
+    ${opts.showSubmitter?"<th>Submitted by</th>":""}${opts.showDept?"<th>Department</th>":""}${opts.showAssignee?"<th>Assigned to</th>":""}
+    <th>Date</th><th></th>
+  </tr></thead><tbody>
+  ${list.map(t=>`<tr>
+    ${opts.bulk?`<td><input type="checkbox" class="ticket-select" data-ticket-id="${t.id}" ${state.selectedTicketIds.has(t.id)?"checked":""}></td>`:""}
+    <td>${t.id}</td><td>${t.module}</td><td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}${overdueTag(t)}</td>
+    ${opts.showSubmitter?`<td>${t.submittedBy}</td>`:""}${opts.showDept?`<td>${t.dept}</td>`:""}${opts.showAssignee?`<td>${t.assignedTo || "—"}</td>`:""}
+    <td class="tnum">${t.date}</td>
+    <td><button class="btn-text" data-open-ticket="${t.id}">${opts.canManage?"Manage":"View"}</button></td>
+  </tr>`).join("")}
+  </tbody></table>`;
+}
+
+function renderManageUsers(){
+  const role = state.role;
+  const c = cu();
+  const list = role==="admin" ? state.users.filter(u=>u.dept===c.dept) : state.users;
+  const showDept = role==="superadmin";
+  return `
+    <div class="content-head"><h1>Manage users</h1><p>${role==="admin" ? `User accounts within ${c.dept}.` : "User accounts across every department."}</p></div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search by name or email" id="user-search">
+      <button class="btn btn-primary btn-sm" id="add-user-btn" style="margin-left:auto;">Add user</button>
+    </div>
+    <div class="panel"><div class="panel-body" id="users-body">${userTable(list, showDept)}</div></div>`;
+}
+
+function userTable(list, showDept){
+  if(list.length===0) return `<div class="empty"><strong>No users found</strong>Try a different search.</div>`;
+  return `<table class="dtable"><thead><tr>
+    <th>Name</th><th>Email</th>${showDept?"<th>Department</th>":""}<th>Status</th><th></th>
+  </tr></thead><tbody>
+  ${list.map((u,i)=>`<tr>
+    <td>${u.name}</td><td>${u.email}</td>${showDept?`<td>${u.dept}</td>`:""}<td>${statusActiveBadge(u.status)}</td>
+    <td style="text-align:right;">
+      <button class="btn-text" data-edit-user="${escapeHtml(u.email)}">Edit</button>
+      <button class="btn-text ${u.status==="Active"?"danger":""}" data-toggle-user="${escapeHtml(u.email)}">${u.status==="Active"?"Deactivate":"Activate"}</button>
+    </td>
+  </tr>`).join("")}
+  </tbody></table>`;
+}
+
+function renderManageAdmins(){
+  return `
+    <div class="content-head"><h1>Manage admins<span class="badge-gold-header">System-wide</span></h1><p>Admin accounts across every department.</p></div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search by name or email" id="admin-search">
+      <button class="btn btn-gold btn-sm" id="add-admin-btn" style="margin-left:auto;">Add admin</button>
+    </div>
+    <div class="panel gold-edge"><div class="panel-body" id="admins-body">${adminTable(state.admins)}</div></div>`;
+}
+
+function adminTable(list){
+  if(list.length===0) return `<div class="empty"><strong>No admins found</strong>Try a different search.</div>`;
+  return `<table class="dtable"><thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(a=>`<tr>
+    <td>${a.name}</td><td>${a.email}</td><td>${a.dept}</td><td>${statusActiveBadge(a.status)}</td>
+    <td style="text-align:right;">
+      <button class="btn-text" data-edit-admin="${escapeHtml(a.email)}">Edit</button>
+      <button class="btn-text ${a.status==="Active"?"danger":""}" data-toggle-admin="${escapeHtml(a.email)}">${a.status==="Active"?"Deactivate":"Activate"}</button>
+    </td>
+  </tr>`).join("")}
+  </tbody></table>`;
+}
+
+function renderSettings(){
+  const s = state.settings;
+  return `
+    <div class="content-head"><h1>System settings<span class="badge-gold-header">System-wide</span></h1><p>Changes here apply to every department on eTicket.</p></div>
+
+    <div class="panel gold-edge">
+      <div class="panel-head"><h3>Modules</h3></div>
+      <div class="panel-body">
+        ${Object.keys(s.modules).map(m=>`
+          <div class="setting-row">
+            <div><div class="st-name">${m}</div><div class="st-desc">Staff can submit and view tickets for this module.</div></div>
+            <label class="toggle"><input type="checkbox" data-module-toggle="${escapeHtml(m)}" ${s.modules[m]?"checked":""}><span class="track"></span></label>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="panel gold-edge">
+      <div class="panel-head"><h3>Notification templates</h3></div>
+      <div class="panel-body">
+        ${["Ticket submitted confirmation","Ticket resolved notification","New account created","Password reset request"].map(t=>`
+          <div class="setting-row">
+            <div><div class="st-name">${t}</div><div class="st-desc">Sent automatically by email.</div></div>
+            <button class="btn-text">Edit</button>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="panel gold-edge">
+      <div class="panel-head"><h3>Security policy</h3></div>
+      <div class="panel-body pad">
+        <div class="form-grid">
+          <div class="field">
+            <label for="pw-len">Minimum password length</label>
+            <select id="pw-len"><option value="8" ${s.passwordLength==="8"?"selected":""}>8 characters</option><option value="10" ${s.passwordLength==="10"?"selected":""}>10 characters</option><option value="12" ${s.passwordLength==="12"?"selected":""}>12 characters</option></select>
+          </div>
+          <div class="field">
+            <label for="session-timeout">Session timeout</label>
+            <select id="session-timeout"><option value="15" ${s.sessionTimeout==="15"?"selected":""}>15 minutes</option><option value="30" ${s.sessionTimeout==="30"?"selected":""}>30 minutes</option><option value="60" ${s.sessionTimeout==="60"?"selected":""}>60 minutes</option></select>
+          </div>
+          <div class="field span2 setting-row" style="padding:0;">
+            <div><div class="st-name">Require two-factor authentication for admin accounts</div><div class="st-desc">Applies to Admin and Super Admin sign-ins.</div></div>
+            <label class="toggle"><input type="checkbox" id="require-2fa" ${s.require2fa?"checked":""}><span class="track"></span></label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-gold" id="save-settings">Save changes</button>
+        </div>
+        <div class="success-banner" id="settings-success" style="margin-top:14px;">Settings saved.</div>
+      </div>
+    </div>`;
+}
+
+function renderAuditLog(){
+  const q = state.auditSearch.toLowerCase();
+  const rows = state.auditLog.filter(r =>
+    !q || r.user.toLowerCase().includes(q) || r.action.toLowerCase().includes(q) || r.target.toLowerCase().includes(q) || r.dept.toLowerCase().includes(q)
+  );
+  return `
+    <div class="content-head"><h1>Audit log<span class="badge-gold-header">System-wide</span></h1><p>A record of who did what, and when, across eTicket.</p></div>
+    <div class="toolbar">
+      <input type="search" placeholder="Search by user, action, or target" id="audit-search" value="${escapeHtml(state.auditSearch)}">
+      <button class="btn btn-secondary btn-sm" id="export-audit-csv">Export CSV</button>
+    </div>
+    <div class="panel gold-edge"><div class="panel-body" id="audit-body">
+      ${rows.length===0 ? `<div class="empty"><strong>No matching entries</strong>Try a different search term.</div>` : `
+      <table class="dtable"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Target</th><th>Department</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td class="tnum">${r.ts}</td><td>${r.user}</td><td>${r.action}</td><td>${r.target}</td><td>${r.dept}</td></tr>`).join("")}
+      </tbody></table>`}
+    </div></div>`;
+}
+
+function renderProfile(){
+  const c = cu();
+  return `
+    <div class="content-head"><h1>Profile</h1><p>View and update your account details.</p></div>
+    <div class="success-banner" id="profile-success">Profile updated.</div>
+    <div class="panel"><div class="panel-body pad">
+      <form id="profile-form">
+        <div class="form-grid">
+          <div class="field"><label>Full name</label><input id="pf-name" type="text" value="${escapeHtml(c.name)}"></div>
+          <div class="field"><label>Phone number</label><input id="pf-phone" type="tel" value="${escapeHtml(c.phone)}"></div>
+          <div class="field"><label>Email (username)</label><input type="email" value="${escapeHtml(c.email)}" disabled></div>
+          <div class="field"><label>Role</label><input type="text" value="${escapeHtml(c.role)}" disabled></div>
+          <div class="field span2"><label>Department</label><input type="text" value="${escapeHtml(c.dept)}" disabled></div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Save changes</button></div>
+      </form>
+    </div></div>
+    <div class="panel"><div class="panel-head"><h3>Change password</h3></div>
+      <div class="panel-body pad">
+        <form id="password-form">
+          <div class="form-grid">
+            <div class="field span2"><label>Current password</label><input type="password" required></div>
+            <div class="field"><label>New password</label><input type="password" required></div>
+            <div class="field"><label>Confirm new password</label><input type="password" required></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="btn btn-secondary">Update password</button></div>
+        </form>
+      </div>
+    </div>`;
+}
+
+/* ---------------------------------------------------------------
+   Ticket detail modal
+---------------------------------------------------------------- */
+function openTicketModal(id){
+  const t = state.tickets.find(x=>x.id===id);
+  if(!t) return;
+  const canManage = state.role==="admin" || state.role==="superadmin";
+  const staff = staffOptionsForDept(t.dept);
+  document.getElementById("modal-inner").innerHTML = `
+    <div class="modal-head"><h3>${t.id} — ${t.module}${overdueTag(t)}</h3><button class="modal-close" data-close-modal>&times;</button></div>
+    <div class="modal-body">
+      <div class="kv-row"><span class="k">Submitted by</span><span class="v">${t.submittedBy}, ${t.dept}</span></div>
+      <div class="kv-row"><span class="k">Date submitted</span><span class="v">${t.date}</span></div>
+      <div class="kv-row"><span class="k">Priority</span><span class="v">${priorityBadge(t.priority)}</span></div>
+      <div class="field" style="margin-top:16px;"><label>Problem description</label><p style="font-size:13.5px; color:var(--ink-700); margin:0;">${escapeHtml(t.description)}</p></div>
+      <div class="field"><label>Steps to reproduce</label><p style="font-size:13.5px; color:var(--ink-700); white-space:pre-line; margin:0;">${escapeHtml(t.steps || "Not provided.")}</p></div>
+      ${canManage ? `
+        <div class="form-grid">
+          <div class="field"><label for="m-status">Status</label>
+            <select id="m-status">
+              ${["Open","In Progress","Resolved","Closed"].map(s=>`<option ${t.status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field"><label for="m-assignee">Assigned to</label>
+            <select id="m-assignee">
+              <option value="" ${!t.assignedTo?"selected":""}>Unassigned</option>
+              ${staff.map(s=>`<option value="${escapeHtml(s.name)}" ${t.assignedTo===s.name?"selected":""}>${s.name}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="m-resolution">Resolution notes</label><textarea id="m-resolution" placeholder="What was done to resolve this?">${escapeHtml(t.resolution||"")}</textarea></div>
+      ` : `
+        <div class="kv-row"><span class="k">Assigned to</span><span class="v">${t.assignedTo || "Not yet assigned"}</span></div>
+        <div class="field"><label>Resolution notes</label><p style="font-size:13.5px; color:var(--ink-700); margin:0;">${escapeHtml(t.resolution) || "No resolution notes yet."}</p></div>
+      `}
+      <div class="field" style="margin-top:4px;">
+        <label>Activity timeline</label>
+        <div style="border:1px solid var(--line); border-radius:var(--radius-sm); overflow:hidden;">
+          ${t.history.slice().reverse().map(h=>`
+            <div style="padding:9px 12px; border-bottom:1px solid #EEF2F4; font-size:12.5px;">
+              <div style="color:var(--ink-900); font-weight:600;">${escapeHtml(h.note)}</div>
+              <div style="color:var(--ink-400); margin-top:2px;">${h.actor} · ${h.ts}</div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" data-close-modal>Close</button>
+      ${canManage ? `<button class="btn btn-primary" data-save-ticket="${t.id}">Save changes</button>` : ""}
+    </div>`;
+  showModal();
+}
+
+function showModal(){ document.getElementById("modal-overlay").classList.add("show"); }
+function hideModal(){ document.getElementById("modal-overlay").classList.remove("show"); }
+
+let pendingConfirmAction = null;
+function openConfirmModal(message, onConfirm){
+  pendingConfirmAction = onConfirm;
+  document.getElementById("modal-inner").innerHTML = `
+    <div class="modal-head"><h3>Please confirm</h3><button class="modal-close" data-close-modal>&times;</button></div>
+    <div class="modal-body"><p style="font-size:13.5px; color:var(--ink-700); margin:0;">${escapeHtml(message)}</p></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" data-close-modal>Cancel</button>
+      <button class="btn" style="background:var(--red-600); color:#fff;" data-confirm-action>Confirm</button>
+    </div>`;
+  showModal();
+}
+
+function openAccountModal(kind, editEmail){
+  const isEdit = !!editEmail;
+  const list = kind==="user" ? state.users : state.admins;
+  const rec = isEdit ? list.find(x=>x.email===editEmail) : null;
+  const deptLocked = kind==="user" && state.role==="admin";
+  const title = isEdit ? `Edit ${kind==="user"?"user":"admin"}` : `Add ${kind==="user"?"user":"admin"}`;
+  document.getElementById("modal-inner").innerHTML = `
+    <div class="modal-head"><h3>${title}</h3><button class="modal-close" data-close-modal>&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Full name</label><input id="am-name" type="text" value="${rec?escapeHtml(rec.name):""}"></div>
+      <div class="field"><label>Email</label><input id="am-email" type="email" value="${rec?escapeHtml(rec.email):""}" ${isEdit?"disabled":""}></div>
+      <div class="field"><label>Phone number</label><input id="am-phone" type="tel" value="${rec?escapeHtml(rec.phone):""}"></div>
+      <div class="field"><label>Department</label>
+        <select id="am-dept" ${deptLocked?"disabled":""}>
+          ${DEPARTMENTS.map(d=>`<option ${(rec?rec.dept===d:(deptLocked?cu().dept===d:false))?"selected":""}>${d}</option>`).join("")}
+        </select>
+        ${deptLocked?`<div class="helptext">Locked to your own department.</div>`:""}
+      </div>
+      ${!isEdit?`<div class="field"><label>Temporary password</label><input type="text" value="Cd-${Math.random().toString(36).slice(2,8)}" disabled><div class="helptext">Shown once — the account holder will be asked to change it at first sign-in.</div></div>`:""}
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" data-close-modal>Cancel</button>
+      <button class="btn ${kind==='admin'?'btn-gold':'btn-primary'}" data-save-account="${kind}" data-editing="${editEmail||""}">${isEdit?"Save changes":"Add account"}</button>
+    </div>`;
+  showModal();
+}
+
+/* ---------------------------------------------------------------
+   Event wiring
+---------------------------------------------------------------- */
+function attachContentHandlers(){
+  document.querySelectorAll("[data-nav]").forEach(el=>{
+    el.addEventListener("click", ()=>{ state.screen = el.getAttribute("data-nav"); render(); });
+  });
+  document.querySelectorAll("[data-open-ticket]").forEach(el=>{
+    el.addEventListener("click", ()=>openTicketModal(el.getAttribute("data-open-ticket")));
+  });
+
+  const ticketForm = document.getElementById("ticket-form");
+  if(ticketForm){
+    document.querySelectorAll(".priority-opt").forEach(el=>{
+      el.addEventListener("click", ()=>{
+        document.querySelectorAll(".priority-opt").forEach(o=>o.className="priority-opt");
+        el.classList.add("priority-opt","sel-"+el.getAttribute("data-priority").toLowerCase());
+        el.setAttribute("data-selected","true");
+      });
+    });
+    ticketForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      const selected = document.querySelector(".priority-opt[data-selected='true']");
+      const priority = selected ? selected.getAttribute("data-priority") : "Medium";
+      const newTicket = {
+        id: "T-"+(nextTicketNum++),
+        module: document.getElementById("f-module").value,
+        priority,
+        status: "Open",
+        submittedBy: cu().name,
+        dept: cu().dept,
+        date: "2026-09-07",
+        description: document.getElementById("f-desc").value,
+        steps: document.getElementById("f-steps").value,
+        resolution: "",
+        assignedTo: "",
+        history: [{ts:"2026-09-07 "+nowTime(), actor:cu().name, note:"Ticket submitted."}],
+      };
+      state.tickets.unshift(newTicket);
+      document.getElementById("submit-success").classList.add("show");
+      ticketForm.reset();
+      document.querySelectorAll(".priority-opt").forEach(o=>o.className="priority-opt");
+      document.querySelector('.priority-opt[data-priority="Medium"]').classList.add("sel-medium");
+    });
+    const resetBtn = document.getElementById("reset-form");
+    if(resetBtn) resetBtn.addEventListener("click", ()=>{ ticketForm.reset(); document.getElementById("submit-success").classList.remove("show"); });
+  }
+
+  const search = document.getElementById("ticket-search");
+  const statusFilter = document.getElementById("status-filter");
+  if(search) search.addEventListener("input", updateManageTicketsBody);
+  if(statusFilter) statusFilter.addEventListener("change", updateManageTicketsBody);
+  if(document.getElementById("manage-tickets-body")) updateManageTicketsBody();
+
+  const exportTicketsBtn = document.getElementById("export-tickets-csv");
+  if(exportTicketsBtn){
+    exportTicketsBtn.addEventListener("click", ()=>{
+      const list = currentFilteredManageList();
+      downloadCsv("civi-desk-tickets.csv", list, [
+        {label:"Ticket", value:t=>t.id}, {label:"Module", value:t=>t.module}, {label:"Priority", value:t=>t.priority},
+        {label:"Status", value:t=>t.status}, {label:"Submitted by", value:t=>t.submittedBy}, {label:"Department", value:t=>t.dept},
+        {label:"Assigned to", value:t=>t.assignedTo||""}, {label:"Date", value:t=>t.date}, {label:"Overdue", value:t=>isOverdue(t)?"Yes":"No"},
+      ]);
+    });
+  }
+
+  const userSearch = document.getElementById("user-search");
+  if(userSearch){
+    userSearch.addEventListener("input", ()=>{
+      const c = cu(); const role = state.role;
+      let list = role==="admin" ? state.users.filter(u=>u.dept===c.dept) : state.users;
+      const q = userSearch.value.toLowerCase();
+      list = list.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+      document.getElementById("users-body").innerHTML = userTable(list, role==="superadmin");
+      attachContentHandlers();
+    });
+  }
+  const addUserBtn = document.getElementById("add-user-btn");
+  if(addUserBtn) addUserBtn.addEventListener("click", ()=>openAccountModal("user"));
+
+  const adminSearch = document.getElementById("admin-search");
+  if(adminSearch){
+    adminSearch.addEventListener("input", ()=>{
+      const q = adminSearch.value.toLowerCase();
+      const list = state.admins.filter(a=>a.name.toLowerCase().includes(q)||a.email.toLowerCase().includes(q));
+      document.getElementById("admins-body").innerHTML = adminTable(list);
+      attachContentHandlers();
+    });
+  }
+  const addAdminBtn = document.getElementById("add-admin-btn");
+  if(addAdminBtn) addAdminBtn.addEventListener("click", ()=>openAccountModal("admin"));
+
+  document.querySelectorAll("[data-edit-user]").forEach(el=>el.addEventListener("click", ()=>openAccountModal("user", el.getAttribute("data-edit-user"))));
+  document.querySelectorAll("[data-edit-admin]").forEach(el=>el.addEventListener("click", ()=>openAccountModal("admin", el.getAttribute("data-edit-admin"))));
+  document.querySelectorAll("[data-toggle-user]").forEach(el=>el.addEventListener("click", ()=>{
+    const u = state.users.find(x=>x.email===el.getAttribute("data-toggle-user"));
+    if(u.status==="Active"){
+      openConfirmModal(`Deactivate ${u.name}'s account? They won't be able to sign in until reactivated.`, ()=>{
+        u.status = "Inactive"; renderContent();
+      });
+    } else { u.status = "Active"; renderContent(); }
+  }));
+  document.querySelectorAll("[data-toggle-admin]").forEach(el=>el.addEventListener("click", ()=>{
+    const a = state.admins.find(x=>x.email===el.getAttribute("data-toggle-admin"));
+    if(a.status==="Active"){
+      openConfirmModal(`Deactivate ${a.name}'s admin account? They won't be able to sign in or manage tickets until reactivated.`, ()=>{
+        a.status = "Inactive"; renderContent();
+      });
+    } else { a.status = "Active"; renderContent(); }
+  }));
+
+  document.querySelectorAll("[data-module-toggle]").forEach(el=>{
+    el.addEventListener("change", ()=>{ state.settings.modules[el.getAttribute("data-module-toggle")] = el.checked; });
+  });
+  const saveSettings = document.getElementById("save-settings");
+  if(saveSettings){
+    saveSettings.addEventListener("click", ()=>{
+      state.settings.passwordLength = document.getElementById("pw-len").value;
+      state.settings.sessionTimeout = document.getElementById("session-timeout").value;
+      state.settings.require2fa = document.getElementById("require-2fa").checked;
+      document.getElementById("settings-success").classList.add("show");
+    });
+  }
+
+  const auditSearch = document.getElementById("audit-search");
+  if(auditSearch){
+    auditSearch.addEventListener("input", ()=>{
+      state.auditSearch = auditSearch.value;
+      const q = state.auditSearch.toLowerCase();
+      const rows = state.auditLog.filter(r => !q || r.user.toLowerCase().includes(q) || r.action.toLowerCase().includes(q) || r.target.toLowerCase().includes(q) || r.dept.toLowerCase().includes(q));
+      document.getElementById("audit-body").innerHTML = rows.length===0 ? `<div class="empty"><strong>No matching entries</strong>Try a different search term.</div>` : `
+        <table class="dtable"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Target</th><th>Department</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><td class="tnum">${r.ts}</td><td>${r.user}</td><td>${r.action}</td><td>${r.target}</td><td>${r.dept}</td></tr>`).join("")}
+        </tbody></table>`;
+    });
+  }
+  const exportAuditBtn = document.getElementById("export-audit-csv");
+  if(exportAuditBtn){
+    exportAuditBtn.addEventListener("click", ()=>{
+      const q = state.auditSearch.toLowerCase();
+      const rows = state.auditLog.filter(r => !q || r.user.toLowerCase().includes(q) || r.action.toLowerCase().includes(q) || r.target.toLowerCase().includes(q) || r.dept.toLowerCase().includes(q));
+      downloadCsv("civi-desk-audit-log.csv", rows, [
+        {label:"Timestamp", value:r=>r.ts}, {label:"User", value:r=>r.user}, {label:"Action", value:r=>r.action},
+        {label:"Target", value:r=>r.target}, {label:"Department", value:r=>r.dept},
+      ]);
+    });
+  }
+
+  const profileForm = document.getElementById("profile-form");
+  if(profileForm){
+    profileForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      const c = cu();
+      c.name = document.getElementById("pf-name").value || c.name;
+      c.phone = document.getElementById("pf-phone").value || c.phone;
+      document.getElementById("profile-success").classList.add("show");
+      renderSidebar();
+    });
+  }
+  const passwordForm = document.getElementById("password-form");
+  if(passwordForm){
+    passwordForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      document.getElementById("profile-success").classList.add("show");
+      passwordForm.reset();
+    });
+  }
+}
+
+document.getElementById("notif-bell").addEventListener("click", e=>{
+  e.stopPropagation();
+  const panel = document.getElementById("notif-panel");
+  panel.style.display = panel.style.display==="block" ? "none" : "block";
+  document.getElementById("global-search-results").style.display = "none";
+});
+document.getElementById("global-search").addEventListener("click", e=>e.stopPropagation());
+document.getElementById("global-search").addEventListener("input", e=>{
+  const q = e.target.value.trim().toLowerCase();
+  const resultsEl = document.getElementById("global-search-results");
+  if(!q){ resultsEl.style.display="none"; resultsEl.innerHTML=""; return; }
+  const role = state.role, c = cu();
+  const ticketPool = role==="user" ? state.tickets.filter(t=>t.submittedBy===c.name) : role==="admin" ? state.tickets.filter(t=>t.dept===c.dept) : state.tickets;
+  const matchedTickets = ticketPool.filter(t=>t.id.toLowerCase().includes(q)||t.module.toLowerCase().includes(q)||t.submittedBy.toLowerCase().includes(q)).slice(0,5);
+  let peoplePool = [];
+  if(role!=="user"){
+    peoplePool = role==="admin" ? state.users.filter(u=>u.dept===c.dept) : [...state.users, ...state.admins];
+    peoplePool = peoplePool.filter(p=>p.name.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)).slice(0,5);
+  }
+  if(matchedTickets.length===0 && peoplePool.length===0){
+    resultsEl.innerHTML = `<div style="padding:14px; font-size:13px; color:var(--ink-400);">No matches found.</div>`;
+  } else {
+    resultsEl.innerHTML = `
+      ${matchedTickets.length ? `<div style="padding:8px 14px 4px; font-size:11px; font-weight:700; color:var(--ink-400);">Tickets</div>` : ""}
+      ${matchedTickets.map(t=>`<div data-search-open-ticket="${t.id}" style="padding:9px 14px; font-weight:500; color:var(--ink-900); cursor:pointer; font-size:13px;">${t.id} — ${t.module}</div>`).join("")}
+      ${peoplePool.length ? `<div style="padding:8px 14px 4px; font-size:11px; font-weight:700; color:var(--ink-400); border-top:1px solid var(--line);">People</div>` : ""}
+      ${peoplePool.map(p=>`<div style="padding:9px 14px; font-size:13px; color:var(--ink-700);">${p.name} · ${p.dept}</div>`).join("")}
+    `;
+  }
+  resultsEl.style.display = "block";
+});
+document.getElementById("global-search-results").addEventListener("click", e=>{
+  const id = e.target.getAttribute("data-search-open-ticket");
+  if(id){
+    openTicketModal(id);
+    document.getElementById("global-search-results").style.display = "none";
+    document.getElementById("global-search").value = "";
+  }
+});
+document.addEventListener("click", ()=>{
+  const notifPanel = document.getElementById("notif-panel");
+  const searchResults = document.getElementById("global-search-results");
+  if(notifPanel) notifPanel.style.display = "none";
+  if(searchResults) searchResults.style.display = "none";
+});
+
+document.getElementById("modal-overlay").addEventListener("click", e=>{
+  if(e.target.id==="modal-overlay") hideModal();
+});
+document.getElementById("modal-inner").addEventListener("click", e=>{
+  if(e.target.hasAttribute("data-close-modal")) hideModal();
+  if(e.target.hasAttribute("data-confirm-action")){
+    if(pendingConfirmAction) pendingConfirmAction();
+    pendingConfirmAction = null;
+    hideModal();
+  }
+  const saveTicket = e.target.getAttribute("data-save-ticket");
+  if(saveTicket){
+    const t = state.tickets.find(x=>x.id===saveTicket);
+    const newStatus = document.getElementById("m-status").value;
+    const newAssignee = document.getElementById("m-assignee").value;
+    const newResolution = document.getElementById("m-resolution").value;
+    const ts = "2026-09-07 "+nowTime();
+    if(newStatus !== t.status){
+      t.history.push({ts, actor:cu().name, note:`Status changed to ${newStatus}.`});
+      state.auditLog.unshift({ts, user:cu().name, action:`Updated ticket status to ${newStatus}`, target:t.id, dept:cu().dept});
+    }
+    if(newAssignee !== (t.assignedTo||"")){
+      t.history.push({ts, actor:cu().name, note: newAssignee ? `Assigned to ${newAssignee}.` : "Unassigned."});
+      state.auditLog.unshift({ts, user:cu().name, action: newAssignee ? `Assigned ticket to ${newAssignee}` : "Unassigned ticket", target:t.id, dept:cu().dept});
+    }
+    if(newResolution.trim() !== (t.resolution||"").trim() && newResolution.trim() !== ""){
+      t.history.push({ts, actor:cu().name, note:"Resolution notes updated."});
+    }
+    t.status = newStatus;
+    t.assignedTo = newAssignee;
+    t.resolution = newResolution;
+    hideModal();
+    renderContent();
+  }
+  const saveAccount = e.target.getAttribute("data-save-account");
+  if(saveAccount){
+    const editing = e.target.getAttribute("data-editing");
+    const name = document.getElementById("am-name").value.trim();
+    const phone = document.getElementById("am-phone").value.trim();
+    const dept = document.getElementById("am-dept").value;
+    const list = saveAccount==="user" ? state.users : state.admins;
+    if(editing){
+      const rec = list.find(x=>x.email===editing);
+      if(rec){ rec.name = name || rec.name; rec.phone = phone || rec.phone; rec.dept = dept; }
+    } else {
+      const email = document.getElementById("am-email").value.trim() || (name.toLowerCase().replace(/\s+/g,".")+"@mbas.gov.my");
+      list.push({name: name || "New account", email, phone: phone || "—", dept, status:"Active"});
+    }
+    hideModal();
+    renderContent();
+  }
+});
+
+/* ---------------------------------------------------------------
+   Login / logout / role switching
+---------------------------------------------------------------- */
+const VALID_LOGINS = {
+  user: ["user","aiman.hakim","aiman.hakim@mbas.gov.my"],
+  admin: ["admin","nurul.izzah","nurul.izzah@mbas.gov.my"],
+  superadmin: ["superadmin","super admin","farid.rahman","farid.rahman@mbas.gov.my"],
+};
+
+document.getElementById("login-form").addEventListener("submit", e=>{
+  e.preventDefault();
+  const typed = document.getElementById("login-user").value.trim().toLowerCase();
+  const matchedRole = Object.keys(VALID_LOGINS).find(role => VALID_LOGINS[role].includes(typed));
+  const errorEl = document.getElementById("login-error");
+  if(!matchedRole){
+    errorEl.style.display = "block";
+    return;
+  }
+  errorEl.style.display = "none";
+  state.role = matchedRole;
+  state.screen = "dashboard";
+  render();
+});
+document.getElementById("forgot-link").addEventListener("click", e=>{
+  e.preventDefault();
+  alert("A password reset link would be sent to your registered email.");
+});
+
+function doLogout(){
+  state.screen = "login";
+  document.getElementById("login-form").reset();
+  document.getElementById("login-error").style.display = "none";
+  render();
+}
+
+function render(){
+  if(state.screen==="login"){
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("app-shell").style.display = "none";
+  } else {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-shell").style.display = "block";
+    renderSidebar();
+    renderContent();
+  }
+}
+
+render();
+</script>
+</body>
+</html>

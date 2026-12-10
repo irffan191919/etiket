@@ -1,0 +1,672 @@
+<title>eTiket Flow Reference</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#F5F8F9; --card:#FFFFFF; --ink:#16232B; --ink-2:#2B3A45; --ink-3:#6B7C87; --line:#DCE5E9; --line-2:#EBF0F2;
+  --navy:#0A2540; --teal:#0E7C86; --teal-2:#0B646C; --teal-bg:#EAF5F5; --teal-line:#BEE0E2;
+  --gold:#9C6B15; --gold-bg:#FBF3E4; --gold-line:#EAD9B5;
+  --red:#B3261E; --red-bg:#FBEAE8; --amber:#B7791F; --amber-bg:#FBF1E3; --green:#2E7D5B; --green-bg:#E9F5EF;
+  --lane-user:#EEF3F6; --lane-admin:#EAF5F5; --lane-system:#F3F0EA; --lane-super:#FBF3E4;
+  --shadow:0 1px 2px rgba(10,37,64,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1A24; --card:#152433; --ink:#E7EEF2; --ink-2:#C6D3DA; --ink-3:#8DA0AC; --line:#26394A; --line-2:#1E2F3E;
+    --navy:#D5E3EE; --teal:#4FB8C2; --teal-2:#7FD0D8; --teal-bg:#12303A; --teal-line:#1F5560;
+    --gold:#D9B060; --gold-bg:#2E2712; --gold-line:#5A4820;
+    --red:#F08A82; --red-bg:#3A1A18; --amber:#E2B15C; --amber-bg:#33270F; --green:#7CCB9F; --green-bg:#153126;
+    --lane-user:#16232F; --lane-admin:#132A30; --lane-system:#221F17; --lane-super:#2A2412;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1A24; --card:#152433; --ink:#E7EEF2; --ink-2:#C6D3DA; --ink-3:#8DA0AC; --line:#26394A; --line-2:#1E2F3E;
+  --navy:#D5E3EE; --teal:#4FB8C2; --teal-2:#7FD0D8; --teal-bg:#12303A; --teal-line:#1F5560;
+  --gold:#D9B060; --gold-bg:#2E2712; --gold-line:#5A4820;
+  --red:#F08A82; --red-bg:#3A1A18; --amber:#E2B15C; --amber-bg:#33270F; --green:#7CCB9F; --green-bg:#153126;
+  --lane-user:#16232F; --lane-admin:#132A30; --lane-system:#221F17; --lane-super:#2A2412;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink-2);font-family:'Public Sans',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:'IBM Plex Mono','Cascadia Mono',Consolas,monospace;font-size:.88em}
+code{background:var(--line-2);color:var(--ink);padding:1px 6px;border-radius:4px}
+a{color:var(--teal-2)}
+.wrap{max-width:860px;margin:0 auto;padding:40px 24px 96px}
+header.top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-bottom:28px}
+.mark{width:44px;height:44px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin-top:4px}
+:root[data-theme="dark"] .mark, :root:not([data-theme="light"]) .mark{}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;color:var(--ink);font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.lede{font-size:16px;color:var(--ink-3);margin:0;max-width:62ch}
+.meta{font-size:13px;color:var(--ink-3);margin-top:10px}
+nav.jump{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:16px 20px;margin:0 0 40px;box-shadow:var(--shadow)}
+nav.jump .lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+nav.jump ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+nav.jump a{text-decoration:none;color:var(--ink);font-weight:500;display:flex;gap:10px;padding:3px 0}
+nav.jump a:hover{color:var(--teal-2)}
+nav.jump .n{font-family:'IBM Plex Mono',monospace;color:var(--ink-3);font-size:12px;min-width:2ch;padding-top:3px}
+section.flow{margin:0 0 56px;padding-top:8px;border-top:1px solid var(--line)}
+section.flow h2{font-size:22px;margin:22px 0 6px;color:var(--ink);font-weight:700;display:flex;gap:12px;align-items:baseline;text-wrap:balance}
+section.flow h2 .n{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--teal-2);font-weight:500}
+section.flow > p.intro{margin:0 0 18px;max-width:66ch}
+h3{font-size:15px;margin:22px 0 8px;color:var(--ink);font-weight:700}
+p{max-width:66ch}
+figure{margin:18px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 12px 6px;overflow-x:auto;box-shadow:var(--shadow)}
+figure svg{display:block;width:100%;height:auto;min-width:560px;color:var(--ink-2);font-family:'Public Sans',system-ui,sans-serif}
+figcaption{font-size:13px;color:var(--ink-3);padding:8px 6px 6px;max-width:70ch}
+ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+ol.steps li::before{content:counter(s);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--teal-2);background:var(--teal-bg);border:1px solid var(--teal-line);border-radius:100px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+ol.steps li > div{max-width:66ch}
+ol.steps b{color:var(--ink);font-weight:600}
+.who{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.who.user{background:var(--lane-user);color:var(--ink-2);border:1px solid var(--line)}
+.who.admin{background:var(--teal-bg);color:var(--teal-2);border:1px solid var(--teal-line)}
+.who.system{background:var(--lane-system);color:var(--ink-2);border:1px solid var(--line)}
+.who.super{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-line)}
+table.rec{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 0;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table.rec th{text-align:left;font-weight:600;color:var(--ink-3);font-size:12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--line-2)}
+table.rec td{padding:8px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2)}
+table.rec tr:last-child td{border-bottom:none}
+table.rec td:first-child{white-space:nowrap;font-weight:600;color:var(--ink);width:150px}
+.tblwrap{overflow-x:auto}
+.note{border-left:3px solid var(--teal);background:var(--teal-bg);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;margin:14px 0;max-width:70ch}
+.note.gold{border-left-color:var(--gold);background:var(--gold-bg)}
+.pill{display:inline-block;padding:2px 9px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-open{background:var(--teal-bg);color:var(--teal-2)}.p-prog{background:var(--amber-bg);color:var(--amber)}.p-res{background:var(--green-bg);color:var(--green)}
+.p-closed{background:var(--line-2);color:var(--ink-3)}.p-reop{background:#F3E8FB;color:#6A3FA0}.p-triage{background:var(--line-2);color:var(--ink)}
+.p-high{background:var(--red-bg);color:var(--red)}.p-med{background:var(--amber-bg);color:var(--amber)}.p-low{background:var(--green-bg);color:var(--green)}
+table.matrix{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table.matrix th{font-weight:600;color:var(--ink-3);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--line-2);text-align:left}
+table.matrix th:not(:first-child){text-align:center}
+table.matrix td{padding:7px 10px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+table.matrix td:not(:first-child){text-align:center;font-family:'IBM Plex Mono',monospace;font-size:13px}
+table.matrix tr:last-child td{border-bottom:none}
+.y{color:var(--green);font-weight:600}.d{color:var(--teal-2);font-weight:600}.no{color:var(--ink-3)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:640px){nav.jump ol{grid-template-columns:1fr}h1{font-size:25px}table.rec td:first-child{width:auto}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 21V10L12 4L20 10V21" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21V14H15V21" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+  <div>
+    <h1>eTiket Flow Reference</h1>
+    <p class="lede">Every process in the helpdesk, step by step: who acts, what the system does in between, and exactly what gets written to the timeline, the audit log, the notification inbox and e-mail.</p>
+    <div class="meta">Majlis Bandaraya Alor Setar · Bahagian Teknologi Maklumat · PHP 8 / MySQL 8 · as built on 22 October 2026</div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="Flows">
+  <div class="lbl">Flows in this reference</div>
+  <ol>
+    <li><a href="#roles"><span class="n">0</span>Roles and what each can do</a></li>
+    <li><a href="#lifecycle"><span class="n">1</span>Ticket lifecycle at a glance</a></li>
+    <li><a href="#signin"><span class="n">2</span>Signing in and sessions</a></li>
+    <li><a href="#submit"><span class="n">3</span>Submitting a ticket</a></li>
+    <li><a href="#triage"><span class="n">4</span>Auto-triage and priority</a></li>
+    <li><a href="#work"><span class="n">5</span>Working a ticket</a></li>
+    <li><a href="#clock"><span class="n">6</span>Service levels, overdue and the too-late alert</a></li>
+    <li><a href="#reopen"><span class="n">7</span>Reopening</a></li>
+    <li><a href="#merge"><span class="n">8</span>Duplicates and merging</a></li>
+    <li><a href="#notify"><span class="n">9</span>Notifications and e-mail</a></li>
+    <li><a href="#accounts"><span class="n">10</span>Accounts and passwords</a></li>
+    <li><a href="#settings"><span class="n">11</span>System settings</a></li>
+    <li><a href="#audit"><span class="n">12</span>Audit log and exports</a></li>
+    <li><a href="#reports"><span class="n">13</span>Reports</a></li>
+    <li><a href="#placement"><span class="n">14</span>Placing staff in their Bahagian</a></li>
+    <li><a href="#data"><span class="n">15</span>What the database holds</a></li>
+  </ol>
+</nav>
+
+<!-- ============================ 0 ROLES ============================ -->
+<section class="flow" id="roles">
+  <h2><span class="n">0</span>Roles and what each can do</h2>
+  <p class="intro">One login page, one system. The account's role decides the interface, and every database query is scoped to that role. By default the system runs as a <b>central IT helpdesk</b>: every Admin is part of one IT team that sees and handles tickets from all departments. A switch in System settings changes this to per-department IT teams, where each department's Admins see only their own staff's tickets. The "department" column below applies to that second model; in the central model Admins see everything except system settings.</p>
+  <div class="tblwrap">
+  <table class="matrix">
+    <thead><tr><th>Action</th><th>User</th><th>PIC</th><th>Vendor</th><th>Ketua Unit</th><th>Admin</th><th>Ketua Bahagian</th></tr></thead>
+    <tbody>
+      <tr><td>Submit a ticket, track own tickets, reopen</td><td class="y">yes</td><td class="y">yes (own problems)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td>See tickets</td><td class="d">own + followed</td><td class="d">assigned to them</td><td class="d">passed to their company</td><td class="d">referred to them</td><td class="y">all (or own Jabatan)</td><td class="y">all</td></tr>
+      <tr><td>Refer a new ticket to a Ketua Unit; merge duplicates</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td><td class="y">yes</td></tr>
+      <tr><td>Decide internal (assign a PIC) or external (With Vendor)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">their tickets</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Work a ticket: In Progress, On Hold, With Vendor, Resolved, resolution notes</td><td class="no">—</td><td class="d">own queue</td><td class="no">—</td><td class="y">their tickets</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Update the vendor reference and date; send the ticket back as fixed</td><td class="no">—</td><td class="no">—</td><td class="d">while it is with them</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td>Check a Resolved ticket: finish it in one step (Closed), or only check it (Verified), or send it back</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">their tickets</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Finish a Verified ticket and inform the submitter (Closed)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">their tickets</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Cover the Admin's desk: refer waiting tickets, view the dashboard as the Admin</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Bulk actions, CSV export</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td><td class="y">all</td></tr>
+      <tr><td>Comment on a ticket</td><td class="y">everyone-visible</td><td class="y">everyone, IT only, or IT + vendor</td><td class="d">IT + vendor channel</td><td class="y">all three audiences</td><td class="y">all three audiences</td><td class="y">all three audiences</td></tr>
+      <tr><td>Ticket report: figures for a chosen period, Excel, PDF, print</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="d">their tickets</td><td class="y">yes</td><td class="y">all</td></tr>
+      <tr><td>Vendor report: tickets passed to vendors, time with the vendor, Excel, PDF, print</td><td class="no">—</td><td class="no">—</td><td class="d">own company only</td><td class="no">—</td><td class="y">yes</td><td class="y">all</td></tr>
+      <tr><td>Manage user accounts</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td><td class="y">yes</td></tr>
+      <tr><td>Manage Admin, Ketua Unit, PIC and vendor accounts; system settings; audit log</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="d">PIC and vendor accounts and operational settings, when delegated</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Appoint a Ketua Unit as acting Ketua Bahagian; switch the delegation of operational settings</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Change a staff member's role (User, PIC, Ketua Unit, Admin, Ketua Bahagian)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="y">yes</td></tr>
+      <tr><td>Notifications inbox, profile, language switch</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">Six roles, each with its own dashboard, and one chain: <b>User</b> (or a <b>PIC</b> reporting a problem of their own) reports → <b>Admin</b> (the Bahagian Teknologi Maklumat helpdesk) refers the ticket to a <b>Ketua Unit</b> → the Ketua Unit decides <i>internal</i> (assigns a <b>PIC</b>) or <i>external</i> (<b>Vendor</b>, whose own login sees only tickets given to their company) → whoever fixes it marks Resolved → the <b>Ketua Unit</b> checks the fix and, in the normal case, finishes the ticket in the same step and informs the submitter → the <b>Ketua Bahagian</b> monitors through the dashboard and the reports, and is alerted when a ticket is too late. When the Admin is away, the Ketua Bahagian covers the Admin's desk; when the Ketua Bahagian is away, an acting Ketua Bahagian or the delegation switch keeps everything moving (section 10 and 11).</div>
+  <div class="note gold">Ketua Bahagian screens carry a gold "System-wide" badge. Gold appears nowhere else in the interface, so it always means "this affects every department".</div>
+</section>
+
+<!-- ============================ 1 LIFECYCLE ============================ -->
+<section class="flow" id="lifecycle">
+  <h2><span class="n">1</span>Ticket lifecycle at a glance</h2>
+  <p class="intro">A ticket has a <b>priority</b> and a <b>status</b>, set independently. Priority is set <b>automatically at submission</b> (High, Medium or Low from the keyword rules, Medium if nothing matches); the PIC or an Admin can change it after reading the problem, and passing the ticket to a vendor makes it High. Status moves through the states below: the Admin refers it (With Unit Head), the Ketua Unit assigns a PIC or a vendor, the PIC (or the vendor) takes it to Resolved, and a Ketua Bahagian verifies and finishes it.</p>
+  <figure>
+    <svg viewBox="0 0 860 300" role="img" aria-label="State diagram: a ticket is submitted with no priority, an admin sets priority, then it moves Open to In Progress to Resolved to Closed; a submitter may reopen within 30 days; an admin may merge it into another ticket, which closes it.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <!-- Submitted -->
+      <rect x="20" y="110" width="150" height="58" rx="8" fill="var(--line-2)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="95" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Submitted</text>
+      <text x="95" y="152" text-anchor="middle" font-size="11" fill="var(--ink-3)">auto-triaged · no PIC yet</text>
+      <!-- Open -->
+      <rect x="230" y="110" width="120" height="58" rx="8" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="290" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="var(--teal-2)">Open</text>
+      <text x="290" y="152" text-anchor="middle" font-size="11" fill="var(--ink-3)">clocks running</text>
+      <!-- In Progress -->
+      <rect x="410" y="110" width="130" height="58" rx="8" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="1.4"/>
+      <text x="475" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber)">In Progress</text>
+      <text x="475" y="152" text-anchor="middle" font-size="11" fill="var(--ink-3)">someone is on it</text>
+      <!-- Resolved -->
+      <rect x="600" y="110" width="120" height="58" rx="8" fill="var(--green-bg)" stroke="var(--green)" stroke-width="1.4"/>
+      <text x="660" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="var(--green)">Resolved</text>
+      <text x="660" y="152" text-anchor="middle" font-size="11" fill="var(--ink-3)">Ketua Unit checks → Verified</text>
+      <!-- Closed -->
+      <rect x="720" y="220" width="120" height="58" rx="8" fill="var(--line-2)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="780" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Closed</text>
+      <text x="780" y="262" text-anchor="middle" font-size="11" fill="var(--ink-3)">finished · merged</text>
+      <!-- Reopened -->
+      <rect x="410" y="20" width="130" height="50" rx="8" fill="#F3E8FB" stroke="#6A3FA0" stroke-width="1.4"/>
+      <text x="475" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#6A3FA0">Reopened</text>
+      <text x="475" y="58" text-anchor="middle" font-size="11" fill="var(--ink-3)">by submitter, ≤ 30 days</text>
+      <!-- arrows -->
+      <line x1="170" y1="139" x2="228" y2="139" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="199" y="128" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">admin refers,</text>
+      <text x="199" y="182" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">Ketua Unit picks PIC</text>
+      <line x1="350" y1="139" x2="408" y2="139" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <line x1="540" y1="139" x2="598" y2="139" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <path d="M690 168 L690 200 L718 249" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="705" y="190" font-size="10.5" fill="var(--gold)">Ketua Bahagian</text>
+      <text x="705" y="203" font-size="10.5" fill="var(--gold)">finishes</text>
+      <!-- reopen loop -->
+      <path d="M660 110 L660 45 L542 45" fill="none" stroke="#6A3FA0" stroke-width="1.4" marker-end="url(#ar)"/>
+      <path d="M780 220 L780 45 L542 45" fill="none" stroke="#6A3FA0" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="720" y="38" text-anchor="middle" font-size="10.5" fill="#6A3FA0">problem came back</text>
+      <path d="M408 45 L290 45 L290 108" fill="none" stroke="#6A3FA0" stroke-width="1.4" marker-end="url(#ar)"/>
+      <text x="350" y="38" text-anchor="middle" font-size="10.5" fill="#6A3FA0">treated as open</text>
+      <!-- merge -->
+      <path d="M95 168 L95 249 L718 249" fill="none" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="400" y="240" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">any open state → admin merges into another ticket → Closed, marked Merged</text>
+    </svg>
+    <figcaption>Priority is a separate axis from status. "Reopened" counts as open for every rule that cares about open tickets. Resolved goes to the Ketua Unit, who checks the fix and, in the normal case, finishes the ticket in one step (Closed), which e-mails the submitter. The Ketua Unit may instead only check it (Verified) and leave the finish to the Ketua Bahagian, or send it back to In Progress with a note. The Ketua Bahagian can take any of these steps too. Once Verified or Closed, nobody below the Ketua Unit can move the ticket (the submitter can reopen). Two further states pause the clock without finishing the ticket: <b>On Hold</b> (waiting on something) and <b>With Vendor</b> (passed to an outside company).</figcaption>
+  </figure>
+  <div class="note"><b>Ticket number format: prefix + sequential ID with padding.</b> <code>PPH-PH-0035</code> is the submitter's department code (2 to 5 letters, proposed by the system when the department is created), a hyphen, and a running number zero-padded to four digits. The counter is per department, never resets, and is issued under a row lock so two simultaneous submissions cannot collide. There is no year in it. The number stays the same for the life of the ticket, including after a merge and in the central helpdesk model, and <code>ticket.php?id=PPH-PH-0035</code> opens the ticket directly.</div>
+  <p>Priority values are <span class="pill p-high">High</span> <span class="pill p-med">Medium</span> <span class="pill p-low">Low</span>. A ticket of any priority becomes <span class="pill p-high">Overdue</span> once it passes its resolution target, and carries the alert <span class="pill p-high">Amaran: terlalu lewat</span> (too late) once it is a full day past that target. Section 6 has the targets.</p>
+</section>
+
+<!-- ============================ 2 SIGN IN ============================ -->
+<section class="flow" id="signin">
+  <h2><span class="n">2</span>Signing in and sessions</h2>
+  <p class="intro">Staff sign in with their MBAS staff ID. The role comes from the account, never from a choice on the screen.</p>
+  <ol class="steps">
+    <li><div><span class="who user">anyone</span><b>Enter staff ID and password.</b> A username or e-mail address also works, which is how vendors sign in. The form carries a CSRF token; without it the request is refused.</div></li>
+    <li><div><span class="who system">system</span><b>Look up the account</b> (case-insensitive), check it is active, and verify the password hash. A wrong password or an inactive account gives the same "incorrect username or password" message, so the form never reveals which accounts exist.</div></li>
+    <li><div><span class="who system">system</span><b>Start the session:</b> regenerate the session id, remember the account's language (EN or BM), record the sign-in time, and write "Signed in" to the audit log with the IP address.</div></li>
+    <li><div><span class="who system">system</span><b>Temporary password?</b> If the account was created by an admin and the password has not been changed yet, the person is sent straight to Profile with a notice and must set a new one before doing anything else.</div></li>
+    <li><div><span class="who system">system</span><b>Land on the dashboard</b> for that role: a user sees their own ticket counts, a PIC their queue and their own reports, an admin their department, the Ketua Bahagian the whole system with the too-late alert panel, the 14-day chart, the Admin's desk (tickets still waiting to be referred, in case the Admin is away) and a "View as Admin" link that shows the dashboard exactly as the Admin sees it.</div></li>
+  </ol>
+  <h3>While signed in</h3>
+  <ol class="steps">
+    <li><div><b>Session timeout.</b> Every page load checks the time since the last activity against the fixed 15-minute timeout. Past it, the session is destroyed and the login page explains why.</div></li>
+    <li><div><b>Staff ID sign-in.</b> Staff type their MBAS staff ID and password (username or e-mail also work; vendor logins have no staff ID). System settings &gt; Security policy &gt; Sign-in source decides where the password is checked: the eTiket password (used for the demo and the Ketua Bahagian fallback), Active Directory / LDAP, or <b>REST API MBAS, MySTAFF &gt; Verify</b> (rest.mbas.gov.my), the default after installation: eTiket POSTs the staff ID, password and source "auto" with its bearer token, the API checks ePBT then Active Directory and answers <code>verified: true/false</code> with the staff profile. On the first sign-in through MySTAFF the eTiket account is created from that profile (name, e-mail and phone), and the person is placed in their Bahagian as section 14 describes. They start as a User, and the Ketua Bahagian promotes Admins, Ketua Unit and PICs. Vendors always use the eTiket password. If the API cannot answer, the Ketua Bahagian can still sign in with the eTiket password.</div></li>
+    <li><div><b>Departments.</b> Taken from the official MBAS organisation chart (berkuatkuasa 7 Jun 2026) in two levels. A top-level department (the 9 Jabatan and the 8 Bahagian under Pejabat Datuk Bandar) has a code of its own and numbers its tickets KHP-0001 onwards. A Bahagian or Unit under a Jabatan carries a short suffix after the Jabatan's code, KHP-IT for Bahagian Teknologi Maklumat, and numbers its own tickets KHP-IT-0001 onwards; the suffix only has to be unique within that Jabatan. Staff accounts belong to their Bahagian; every Admin, Ketua Unit, PIC and Ketua Bahagian belongs to KHP-IT, which is preselected when a Ketua Bahagian creates one. In the per-department support model a Jabatan and everything under it count as one department.</div></li>
+    <li><div><b>Language.</b> Bahasa Melayu is the default for every account; the EN / BM switch in the top bar changes the language for that person only and saves it on their account. E-mails to them use the same choice. The Bahasa Melayu is deliberately plain and polite so that older staff can follow it: Halaman Utama (dashboard), Makluman (notifications), Lewat (overdue), Amaran: terlalu lewat (the too-late alert), Gambar skrin (screenshot), Di Pihak Vendor (with vendor), Ditangguh Sementara (on hold), Matikan / Hidupkan (disable / enable), Pelapor (submitter), Pegawai Bertanggungjawab (PIC), Pembekal (vendor). Module names are stored in Malay (Umum, Log Masuk / Akses, Pencetak …) because they are data shown to everyone, not labels.</div></li>
+    <li><div><b>Sign out</b> is a POST from the sidebar, audited, and clears the session cookie.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 3 SUBMIT ============================ -->
+<section class="flow" id="submit">
+  <h2><span class="n">3</span>Submitting a ticket</h2>
+  <p class="intro">Submitters pick the system from a list, type the module that has the problem, and describe it. A PIC can submit a ticket in the same way for a problem of their own. They do not pick a priority; that decision belongs to the people who triage. The whole flow, from the form to the admin's inbox, takes one request.</p>
+  <figure>
+    <svg viewBox="0 0 880 330" role="img" aria-label="Swimlane: the user fills the form and passes the duplicate check; the system numbers the ticket, runs the keyword-rule suggestion and notifies; the admin receives the ticket in Needs triage.">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <!-- lanes -->
+      <rect x="0" y="0" width="880" height="100" fill="var(--lane-user)"/>
+      <rect x="0" y="100" width="880" height="140" fill="var(--lane-system)"/>
+      <rect x="0" y="240" width="880" height="90" fill="var(--lane-admin)"/>
+      <text x="14" y="22" font-size="11" font-weight="700" fill="var(--ink-3)" letter-spacing=".06em">USER</text>
+      <text x="14" y="122" font-size="11" font-weight="700" fill="var(--ink-3)" letter-spacing=".06em">SYSTEM</text>
+      <text x="14" y="262" font-size="11" font-weight="700" fill="var(--ink-3)" letter-spacing=".06em">ADMIN</text>
+      <!-- user boxes -->
+      <rect x="70" y="36" width="150" height="46" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="145" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Fill the form</text>
+      <text x="145" y="71" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">system · module · description</text>
+      <rect x="270" y="36" width="170" height="46" rx="7" fill="var(--card)" stroke="var(--amber)" stroke-width="1.4"/>
+      <text x="355" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Duplicate warning?</text>
+      <text x="355" y="71" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">similar open tickets shown</text>
+      <rect x="490" y="36" width="150" height="46" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="565" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Confirm submit</text>
+      <text x="565" y="71" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">"it's different" or stop</text>
+      <line x1="220" y1="59" x2="268" y2="59" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <line x1="440" y1="59" x2="488" y2="59" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <!-- system boxes -->
+      <rect x="70" y="150" width="130" height="46" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="135" y="169" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Number it</text>
+      <text x="135" y="185" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">PPH-PH-0002, row lock</text>
+      <rect x="230" y="150" width="150" height="46" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="305" y="169" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Timeline + audit</text>
+      <text x="305" y="185" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">"Ticket submitted."</text>
+      <rect x="410" y="150" width="150" height="46" rx="7" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="485" y="169" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Auto-triage</text>
+      <text x="485" y="185" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">keywords → High / Medium / Low</text>
+      <rect x="590" y="150" width="150" height="46" rx="7" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="665" y="169" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Notify + e-mail</text>
+      <text x="665" y="185" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">IT admins · submitter</text>
+      <line x1="200" y1="173" x2="228" y2="173" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <line x1="380" y1="173" x2="408" y2="173" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <line x1="560" y1="173" x2="588" y2="173" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <!-- cross-lane -->
+      <path d="M565 82 L565 110 L135 110 L135 148" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar2)"/>
+      <text x="350" y="104" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">one transaction: insert · number · timeline · audit · rules · notify</text>
+      <path d="M665 196 L665 258 L790 258" fill="none" stroke="var(--teal)" stroke-width="1.4" marker-end="url(#ar2)"/>
+      <rect x="792" y="240" width="80" height="0" fill="none"/>
+      <rect x="700" y="270" width="160" height="46" rx="7" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="780" y="289" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Needs a PIC</text>
+      <text x="780" y="305" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">bell + e-mail to the IT admins</text>
+      <path d="M665 258 L780 258 L780 268" fill="none" stroke="var(--teal)" stroke-width="1.4" marker-end="url(#ar2)"/>
+      <!-- brace for tx -->
+      <line x1="60" y1="140" x2="750" y2="140" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="60" y1="206" x2="750" y2="206" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>
+    </svg>
+    <figcaption>The dashed band is a single database transaction: if anything inside it fails, no ticket and no number are created. Suggestions and e-mail sending run after it commits, so a slow mail server can never block a submission.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><div><span class="who user">user</span><b>Open Submit ticket.</b> Fields: <i>System affected</i> (a list of the enabled systems), <i>Module with the problem</i> ("Modul yang bermasalah", typed freely, e.g. Cukai Taksiran, Lesen, Log Masuk), problem description, an optional screenshot (PNG, JPG or WebP up to 5 MB, chosen, dragged in, or pasted with Ctrl+V), and an optional attached file for anything heavier (PDF, Word, Excel, CSV, text, ZIP or MP4 up to 20 MB). Systems and their modules are maintained by the Ketua Bahagian in System settings.</div></li>
+    <li><div><span class="who system">system</span><b>While they type,</b> the description and module are compared with open tickets in their department from the last 60 days. Shared meaningful words (English or Malay, stop words removed) plus a bonus for the same system and module produce a score; matches appear under the description as "Already reported?". Their own tickets get a View link; other people's show only number, module, status, submitter and date.</div></li>
+    <li><div><span class="who user">user</span><b>Press Submit.</b> Validation: the system is enabled and the module belongs to it, description not empty, both uploads checked by their real content (not the filename or extension) and within size. A PHP file renamed to .pdf is refused.</div></li>
+    <li><div><span class="who system">system</span><b>Duplicate gate.</b> The same similarity check runs server-side. If anything matches, the form comes back with the matches and two buttons: "It's the same problem — don't submit" and "It's different — submit anyway". A screenshot already uploaded is kept across this step; its path is signed so it cannot be tampered with.</div></li>
+    <li><div><span class="who system">system</span><b>Create the ticket</b> inside one transaction: lock the department row and issue the next running number (<code>PPH-PH-0002</code>), insert the ticket with priority <code>NULL</code> and status Open, write "Ticket submitted." to the timeline, audit "Submitted ticket", and queue notifications for the IT admins. The ticket stays unassigned until an admin takes it or assigns it.</div></li>
+    <li><div><span class="who system">system</span><b>After commit:</b> e-mail the submitter the "Ticket submitted confirmation" template; run the keyword rules and store the suggested priority with the matched words on the ticket and in the timeline. This never blocks the submission.</div></li>
+    <li><div><span class="who user">user</span><b>See confirmation:</b> "Ticket PPH-PH-0002 submitted. Your IT team has been notified", The ticket appears in My tickets with its priority already shown, for example <span class="pill p-med">Medium</span>, and "Not yet assigned" until an Admin picks the PIC.</div></li>
+  </ol>
+  <h3>What gets recorded</h3>
+  <div class="tblwrap"><table class="rec">
+    <tr><th>Where</th><th>Entry</th></tr>
+    <tr><td>Timeline</td><td>Ticket submitted. · Keyword rules suggested priority …</td></tr>
+    <tr><td>Audit log</td><td>Submitted ticket</td></tr>
+    <tr><td>Notifications</td><td>IT admins: "PPH-PH-0002 submitted by Aiman Hakim (SISTEM EPBT · Sewaan), auto-triaged High — needs a PIC".</td></tr>
+    <tr><td>E-mail</td><td>Submitter: template 1 "We have received your ticket". Each notification above, in the recipient's language.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 4 TRIAGE ============================ -->
+<section class="flow" id="triage">
+  <h2><span class="n">4</span>Auto-triage and priority</h2>
+  <p class="intro">Nobody has to triage by hand. The moment a ticket is submitted the keyword rules give it High, Medium or Low, the SLA clock starts, and the Admin's only job is to pick an available PIC. The people who read the problem can still correct the priority.</p>
+  <ol class="steps">
+    <li><div><span class="who system">system</span><b>At submission</b> the problem description (only what the person wrote; the system and module names are deliberately excluded, so a keyword like "lesen" does not make every ePBT Lesen ticket High) is scanned for whole-word, case-insensitive matches against the keyword list in System settings, in English or Malay. The highest matching priority wins; if nothing matches the ticket is <b>Medium</b>. The priority, the matched words and "Priority set automatically to High (Matched: 'seluruh pejabat')" go on the ticket and into the timeline, and the SLA clock starts.</div></li>
+    <li><div><span class="who admin">admin</span><b>Assign a PIC.</b> The bell says "PPH-PH-0002 … auto-triaged High — needs a PIC". The admin opens the ticket and picks the PIC from a list that shows who handles that system first, then who has the fewest open tickets. The admin may also correct the priority or, for a problem that is obviously the vendor's, set With Vendor straight away.</div></li>
+    <li><div><span class="who admin">PIC</span><b>Read the problem and confirm the priority.</b> The PIC's ticket page shows the auto-triage box ("Auto-triage: Medium · Matched: 'lambat'") and an editable Priority dropdown. If the auto-triage was wrong they change it; the change is audited alongside what the rules had said.</div></li>
+    <li><div><span class="who system">system</span><b>Passing to a vendor makes it High.</b> When the PIC (or an Admin) sets With Vendor, the priority becomes High automatically, because IT has already failed to fix it and the council is now waiting on an outside party. The vendor can never change a priority.</div></li>
+    <li><div><span class="who system">system</span><b>The clocks</b> run from the auto-triage at submission. A later priority change does not restart them; it only changes which targets apply.</div></li>
+  </ol>
+  <div class="note">The keyword list drives the whole thing, so it is worth curating: System settings › Priority keywords, about fifty seeded words in both languages, whole-word matches only. The CSV export carries the auto-triage result next to the final priority so you can see how often the PICs disagreed and tune the list.</div>
+</section>
+
+<!-- ============================ 5 WORK ============================ -->
+<section class="flow" id="work">
+  <h2><span class="n">5</span>Working a ticket</h2>
+  <p class="intro">Everything an admin does to a ticket happens on its page or, for several at once, from Manage tickets. Each change is one save that may touch several fields; each changed field is recorded separately.</p>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Refer to a Ketua Unit.</b> The ticket page's "Refer to Ketua Unit" box lists the unit heads whose unit looks after the ticket's system first, each with their open count. → status With Unit Head, timeline "Referred to unit head …", "PPH-PH-0002 referred to you" to the Ketua Unit, notification to the submitter. Admins can also set On Hold or Reopened, but progress belongs to the unit. When the Admin is away, the Ketua Bahagian sees the same tickets in the "Waiting to be referred" panel of the Admin\'s desk on their dashboard, and the Admin\'s referral box on the ticket, and refers them in the same way.</div></li>
+    <li><div><span class="who super">ketua unit</span><b>Decide internal or external.</b> The "Assigned to" list shows PICs (those who handle the system first, with open counts) and vendors (the system's default vendor marked) together. Pick a PIC: the ticket moves to In Progress by itself and the PIC is told. Pick a vendor, with their reference and expected date: status With Vendor, priority High, the SLA clock pauses, the submitter is told who has it. A PIC who cannot fix a ticket sees the same list with only themselves and the vendors, and hands it over the same way while staying on the ticket.</div></li>
+    <li><div><span class="who admin">pic / vendor</span><b>Fix and mark Resolved.</b> The PIC changes status (In Progress, On Hold with a reason, With Vendor, Resolved) and writes resolution notes; a PIC who cannot fix it passes it to the vendor, and the vendor's "Fixed — send back" also lands on Resolved. → "PPH-PH-0002 marked resolved — waiting for a Ketua Unit to check it" to the Ketua Unit; the "Ticket resolved" e-mail to the submitter.</div></li>
+    <li><div><span class="who super">ketua unit</span><b>Check the fix.</b> The dashboard's "Waiting for your check" panel and the ticket page offer three choices on a Resolved ticket: "Checked — finish and inform the submitter" (the normal case: status Closed in one step, records verified_by / verified_at and closed_by / closed_at, queues the "ticket finished" e-mail to the submitter and offers a one-click e-mail or phone call), "Checked — pass to Ketua Bahagian" (status Verified, for a ticket the head should look at first), or Send back with a note (back to In Progress, tells the PIC).</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Finish a Verified ticket.</b> A ticket the Ketua Unit only checked waits in the "Finish the ticket" box, with who resolved and who checked it. "Finish and inform the submitter" sets Closed, records closed_by / closed_at, writes "Closure confirmed by …", and queues the "ticket finished" e-mail; the Submitter contacts panel then offers a one-click e-mail. The Ketua Unit of that ticket may finish it from here as well. A Resolved ticket nobody has checked cannot be finished from this box.</div></li>
+    <li><div><span class="who system">system</span><b>Auto-close.</b> Auto-close is switched off by council policy (a Ketua Bahagian must verify every ticket); if it were enabled in the settings table, a ticket left Resolved for longer than that number of days would close on its own, with a timeline entry "Closed automatically after 5 days without confirmation" and a notification. This runs on admin page loads and from the scheduled script, so it does not depend on anyone signing in.</div></li>
+    <li><div><span class="who admin">admin</span><b>Assign or reassign</b> to a PIC (the dropdown lists PICs who handle the ticket's system first, each with their open-ticket count), or unassign. → Timeline "Assigned to …", audit, "You have been assigned PPH-PH-0002" to the assignee, "PPH-PH-0002 assigned to …" to the submitter.</div></li>
+    <li><div><span class="who admin">admin</span><b>E-mail the submitter directly.</b> The admin and Ketua Bahagian dashboards have a <i>Submitter contacts</i> panel listing who raised the recent tickets, split into <i>Not finished</i> and <i>Finished</i> (resolved or closed in the last 14 days), each with the person's e-mail address. Clicking it opens a new e-mail with the address, subject and message already filled in: for a finished ticket the message says it has been resolved and verified, includes the resolution notes and the 30-day reopen reminder, so the admin only presses Send. System settings › E-mail delivery chooses where that click opens: the PC's default mail app, Gmail on the web, or Outlook on the web (a new browser tab, signed in as the admin). The same link sits under the title on every ticket page.</div></li>
+    <li><div><span class="who user">everyone</span><b>Comment.</b> The ticket page has a Comments panel where the submitter (and followers) and the IT admins talk. A submitter's comment notifies the assignee, or every IT admin if nobody is assigned; an admin's comment notifies the submitter and followers. Admins can tick <i>Internal note</i>, which only Admins and the Ketua Bahagian see and which notifies the assignee only. Every comment is audited and e-mailed like any notification. The submitter's page is deliberately simple: details, comments and the reopen box; the timeline, service-level clock and summary are shown to admins only.</div></li>
+    <li><div><span class="who admin">admin</span><b>Write resolution notes.</b> → Timeline "Resolution notes updated.", audit, notification to the submitter.</div></li>
+  </ol>
+  <h3>Bulk actions on Manage tickets</h3>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Tick rows</b> (or select all). A bar appears with Reassign, Mark resolved and the count; Close selected appears for the Ketua Bahagian only.</div></li>
+    <li><div><span class="who system">system</span><b>Reassign is enabled only when every selected ticket is in one department</b>, because staff belong to a single department. The check is repeated server-side.</div></li>
+    <li><div><span class="who system">system</span><b>Apply to each ticket</b> inside one transaction: update, timeline entry per ticket, one audit entry naming all the ticket numbers, and a notification per ticket to its submitter and assignee. Tickets already in the target status are skipped.</div></li>
+  </ol>
+  <div class="note">Manage tickets also offers search by number, module, submitter or description text; a status filter; an "Unassigned" pill; and Export CSV, which honours all of those filters and adds overdue, too-late and reopen counts as columns.</div>
+</section>
+
+<!-- ============================ 6 CLOCK ============================ -->
+<section class="flow" id="clock">
+  <h2><span class="n">6</span>Service levels, overdue and the too-late alert</h2>
+  <p class="intro">Each priority has a response target and a resolution target, in hours, set in System settings (defaults: High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h). The clock starts when the admin sets the priority and pauses while a ticket is On Hold. Overdue and the too-late alert are computed live from those targets, so nothing has to "run" for a badge to appear.</p>
+  <figure>
+    <svg viewBox="0 0 860 190" role="img" aria-label="Timeline: day 0 submitted, priority High set by admin; day 2 Overdue badge and department admins notified; day 4 too-late alert, ticket appears on the Ketua Bahagian dashboard and the Ketua Bahagian notified; badges disappear when the ticket is resolved or closed.">
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <line x1="60" y1="100" x2="800" y2="100" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar3)"/>
+      <g font-size="11" fill="var(--ink-3)" text-anchor="middle">
+        <text x="120" y="126">day 0</text><text x="320" y="126">day 1</text><text x="470" y="126">day 2</text><text x="620" y="126">day 3</text><text x="740" y="126">day 4</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.4">
+        <line x1="120" y1="92" x2="120" y2="108"/><line x1="320" y1="94" x2="320" y2="106"/><line x1="470" y1="92" x2="470" y2="108"/><line x1="620" y1="94" x2="620" y2="106"/><line x1="740" y1="92" x2="740" y2="108"/>
+      </g>
+      <circle cx="120" cy="100" r="6" fill="var(--teal)"/>
+      <text x="120" y="60" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Priority set High</text>
+      <text x="120" y="76" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">clock starts · response due in 4 h</text>
+      <circle cx="470" cy="100" r="6" fill="var(--red)"/>
+      <rect x="400" y="30" width="140" height="22" rx="11" fill="var(--red-bg)"/>
+      <text x="470" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--red)">Overdue</text>
+      <text x="470" y="72" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">24 h resolution target passed · dept admins told</text>
+      <circle cx="740" cy="100" r="6" fill="var(--red)"/>
+      <rect x="670" y="30" width="140" height="22" rx="11" fill="var(--red)"/>
+      <text x="740" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Too late</text>
+      <text x="740" y="72" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">24 h past target · Ketua Bahagian alert panel + bell</text>
+      <text x="430" y="166" text-anchor="middle" font-size="11" fill="var(--ink-3)">Resolved or Closed removes both badges. On Hold pauses the line. Medium and Low have longer targets on the same rules.</text>
+    </svg>
+    <figcaption>The picture shows the default High targets. The clock starts at triage, so a slow triage already counts against the department; hours spent On Hold are excluded.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><div><span class="who system">system</span><b>Response target</b> is met when work starts: the first move to In Progress (or straight to Resolved). <b>Resolution target</b> is met when the ticket is marked Resolved. The ticket page's Service level panel shows both as "Due in…", "Late by…", "Met, … to spare" or "Paused while on hold", with the due time.</div></li>
+    <li><div><span class="who system">system</span><b>Overdue</b> = still Open / In Progress / Reopened and past the resolution target, whatever the priority. Shown as a red badge next to the status everywhere the ticket is listed, counted on the dashboard cards, and in the CSV export.</div></li>
+    <li><div><span class="who system">system</span><b>Too late</b> (<i>Amaran: terlalu lewat</i>) = past the resolution target by more than the alert delay, 24 hours by default, set on System settings &gt; Service-level targets. This is an alert, not a referral: the ticket keeps its Ketua Unit and PIC. The badge turns solid red, the ticket appears in the red-bordered "Amaran: tiket terlalu lewat" panel on the Ketua Bahagian's dashboard, and the Ketua Bahagian's bell counts it.</div></li>
+    <li><div><span class="who admin">admin</span><b>With Vendor</b> is the stage for problems IT cannot fix itself. The assigned admin (the PIC) sets the status to With Vendor, picks the vendor from the list kept in System settings (the system's default vendor is pre-selected), and records the vendor's own reference number and the date they promised. The SLA clock pauses, the ticket leaves the overdue counts, and the submitter and followers are told "passed to Vendor ePBT (ref KS-2026-0501); expected back 20 Sep". The ticket page shows the vendor, the reference and the expected date (turning red once that date has passed), and admins also see the vendor's contact with a one-click e-mail link. When the vendor's own account presses "Fixed — send back to IT", the ticket goes straight to <b>Resolved</b> with the vendor's note added to the resolution, and the Ketua Bahagian is asked to verify it exactly as for a PIC's fix; the time with the vendor is banked and shown separately from time on hold, on the ticket and in the CSV export. Dashboards count tickets currently with a vendor.</div></li>
+    <li><div><span class="who admin">admin</span><b>On Hold</b> pauses everything. Choosing it requires a reason ("waiting for the vendor's replacement board"); the SLA clock stops, the ticket leaves the overdue counts, the submitter is told why, and the time on hold is excluded when the clock resumes.</div></li>
+    <li><div><span class="who system">system</span><b>Notifications for these are generated on page load</b> by admins and the Ketua Bahagian, at most every ten minutes per session, with a de-duplication key so each ticket notifies each person only once. They go out by e-mail too.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>The 14-day chart</b> on the dashboard marks days with well above average volume and explains the biggest one: "Volume spiked on 2 Sep–5 Sep, largely from Jabatan Kejuruteraan EMEL RASMI MBAS tickets (5 of 8 opened on those days; see KEJ-JL-0002)".</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 7 REOPEN ============================ -->
+<section class="flow" id="reopen">
+  <h2><span class="n">7</span>Reopening</h2>
+  <p class="intro">A resolved ticket is the submitter's to reopen, not the admin's to defend. The window is 30 days from the last change.</p>
+  <ol class="steps">
+    <li><div><span class="who user">user</span><b>Open a Resolved or Closed ticket</b> of their own. A "Problem not fixed?" panel asks what is still wrong (at least five characters) and confirms before sending. Past 30 days the panel is replaced by a note to submit a new ticket.</div></li>
+    <li><div><span class="who system">system</span><b>Reopen:</b> status becomes <span class="pill p-reop">Reopened</span>, the reopen counter increments (shown as "Reopened 1 time" in the heading), the timeline records "Ticket reopened: &lt;reason&gt;", and the audit log records it.</div></li>
+    <li><div><span class="who system">system</span><b>Notify</b> the IT admins and the previous assignee with the reason.</div></li>
+    <li><div><span class="who admin">admin</span><b>Work it as an open ticket.</b> Reopened counts as open for overdue and the too-late alert, and the admin's bell says "n tickets reopened by their submitters". Admins can also set Reopened themselves from the status dropdown.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 8 MERGE ============================ -->
+<section class="flow" id="merge">
+  <h2><span class="n">8</span>Duplicates and merging</h2>
+  <p class="intro">When two people report the same outage, one ticket should be worked and both people kept informed. Merging does exactly that: it closes the duplicate and moves its submitter's attention to the original.</p>
+  <figure>
+    <svg viewBox="0 0 860 240" role="img" aria-label="Before merging, tickets PPH-PH-0002 from Siti and PPH-PH-0001 from Aiman are separate; after merging, PPH-PH-0002 is closed and points at PPH-PH-0001, and Siti follows PPH-PH-0001 so updates to it reach both Aiman and Siti.">
+      <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <text x="200" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-3)" letter-spacing=".06em">BEFORE</text>
+      <text x="640" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-3)" letter-spacing=".06em">AFTER MERGE</text>
+      <!-- before -->
+      <rect x="40" y="50" width="140" height="54" rx="8" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="110" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">PPH-PH-0001</text>
+      <text x="110" y="90" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">Open · updates → Aiman</text>
+      <rect x="220" y="50" width="140" height="54" rx="8" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="290" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">PPH-PH-0002</text>
+      <text x="290" y="90" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">Open · updates → Siti</text>
+      <text x="200" y="140" text-anchor="middle" font-size="11" fill="var(--ink-3)">two tickets, two admins' worth of work,</text>
+      <text x="200" y="156" text-anchor="middle" font-size="11" fill="var(--ink-3)">and whichever is fixed second is fixed twice</text>
+      <!-- arrow between -->
+      <line x1="400" y1="77" x2="450" y2="77" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar4)"/>
+      <text x="425" y="65" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">admin</text>
+      <text x="425" y="98" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">merges</text>
+      <!-- after -->
+      <rect x="480" y="50" width="150" height="54" rx="8" fill="var(--card)" stroke="var(--teal)" stroke-width="1.6"/>
+      <text x="555" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">PPH-PH-0001</text>
+      <text x="555" y="90" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">the original, still open</text>
+      <rect x="680" y="50" width="150" height="54" rx="8" fill="var(--line-2)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="755" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">PPH-PH-0002</text>
+      <text x="755" y="90" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">Closed · Merged</text>
+      <line x1="680" y1="77" x2="632" y2="77" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar4)"/>
+      <text x="656" y="66" text-anchor="middle" font-size="10" fill="var(--ink-3)">merged_into</text>
+      <!-- followers -->
+      <rect x="480" y="150" width="70" height="30" rx="15" fill="var(--teal-bg)" stroke="var(--teal-line)"/>
+      <text x="515" y="169" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--teal-2)">Aiman</text>
+      <rect x="560" y="150" width="70" height="30" rx="15" fill="var(--teal-bg)" stroke="var(--teal-line)"/>
+      <text x="595" y="169" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--teal-2)">Siti</text>
+      <path d="M515 148 L515 118 L555 118 L555 106" fill="none" stroke="var(--teal)" stroke-width="1.3" marker-end="url(#ar4)"/>
+      <path d="M595 148 L595 118" fill="none" stroke="var(--teal)" stroke-width="1.3"/>
+      <text x="555" y="200" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">submitter + follower: both get every update to PPH-PH-0001</text>
+      <text x="555" y="216" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">and Siti can open PPH-PH-0001 from her own ticket list</text>
+      <path d="M755 104 L755 165 L640 165" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar4)"/>
+      <text x="700" y="184" text-anchor="middle" font-size="10" fill="var(--ink-3)">submitter becomes follower</text>
+    </svg>
+    <figcaption>Merging never deletes anything. The duplicate stays in the history with a "Merged" badge and a banner linking to the original.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>See the "Duplicate of another ticket?" panel</b> on any open ticket. It lists open tickets in the same department that share wording, with the shared words, and a one-click "Merge into PPH-PH-0001". A box below accepts any ticket number in the admin's scope.</div></li>
+    <li><div><span class="who admin">admin</span><b>Confirm</b> the dialog: "Close PPH-PH-0002 as a duplicate and merge it into PPH-PH-0001? Its submitter will be told and will follow PPH-PH-0001."</div></li>
+    <li><div><span class="who system">system</span><b>Checks:</b> not the same ticket, neither side already merged, same department. Then in one transaction: the duplicate's status becomes Closed with <code>merged_into</code> set; its submitter (and anyone already following it) is added as a follower of the original, unless they are the original's own submitter; both timelines and the audit log are written; the duplicate's submitter is notified "PPH-PH-0002 was merged into PPH-PH-0001 — you will now receive updates from PPH-PH-0001".</div></li>
+    <li><div><span class="who system">system</span><b>From then on</b> every notification about the original (priority, status, assignment, resolution) goes to its submitter <i>and</i> its followers, and followers see the original in their My tickets list. The original's page lists what was merged into it; the duplicate's page shows a banner linking back.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 9 NOTIFY ============================ -->
+<section class="flow" id="notify">
+  <h2><span class="n">9</span>Notifications and e-mail</h2>
+  <p class="intro">One event produces one stored notification per recipient and one queued e-mail per recipient. Each is rendered in that person's language when it is displayed or sent, not when it is created.</p>
+  <figure>
+    <svg viewBox="0 0 860 250" role="img" aria-label="Pipeline: an action calls notify, which writes a notification row per recipient (skipping the actor) and queues an e-mail row; the bell reads rows for the inbox; the mail queue is sent on page load and by the scheduled script through SMTP to Mailpit or the council mail server.">
+      <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect x="20" y="90" width="130" height="54" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="85" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">An action</text>
+      <text x="85" y="130" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">assign, resolve, merge…</text>
+      <rect x="200" y="90" width="150" height="54" rx="8" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="275" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">notify()</text>
+      <text x="275" y="130" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">type + params, per recipient</text>
+      <line x1="150" y1="117" x2="198" y2="117" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar5)"/>
+      <!-- two outputs -->
+      <rect x="420" y="30" width="150" height="54" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="495" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">notifications table</text>
+      <text x="495" y="70" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">read_at NULL = unread</text>
+      <rect x="420" y="150" width="150" height="54" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/>
+      <text x="495" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">mail_queue table</text>
+      <text x="495" y="190" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">pending → sent / failed</text>
+      <path d="M350 105 L385 105 L385 57 L418 57" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar5)"/>
+      <path d="M350 129 L385 129 L385 177 L418 177" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar5)"/>
+      <text x="380" y="46" text-anchor="end" font-size="10" fill="var(--ink-3)">skips the actor</text>
+      <!-- readers -->
+      <rect x="650" y="30" width="190" height="54" rx="8" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="745" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Bell + inbox page</text>
+      <text x="745" y="70" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">rendered in reader's language</text>
+      <line x1="570" y1="57" x2="648" y2="57" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar5)"/>
+      <rect x="650" y="150" width="190" height="54" rx="8" fill="var(--card)" stroke="var(--teal)" stroke-width="1.4"/>
+      <text x="745" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">SMTP send</text>
+      <text x="745" y="190" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">Mailpit :1025 or council server</text>
+      <line x1="570" y1="177" x2="648" y2="177" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar5)"/>
+      <text x="609" y="166" text-anchor="middle" font-size="10" fill="var(--ink-3)">5 per page load</text>
+      <text x="609" y="196" text-anchor="middle" font-size="10" fill="var(--ink-3)">+ cron script</text>
+      <text x="430" y="236" text-anchor="start" font-size="10.5" fill="var(--ink-3)">Overdue / too-late rows are added by a sync on admin page loads, de-duplicated per ticket and person.</text>
+    </svg>
+    <figcaption>Because the text is built from a type and parameters at display time, changing a translation later changes every old notification too.</figcaption>
+  </figure>
+  <h3>The inbox</h3>
+  <ol class="steps">
+    <li><div><span class="who user">everyone</span><b>The bell</b> shows the unread count, the latest eight items with unread ones highlighted, "Mark all read", and "View all notifications". Clicking an item marks it read and opens the related ticket.</div></li>
+    <li><div><span class="who user">everyone</span><b>The inbox page</b> lists the full history, with an "Unread only" filter, pagination of 50, and mark-all-read. Read items older than 90 days are pruned automatically.</div></li>
+  </ol>
+  <h3>E-mail delivery</h3>
+  <ol class="steps">
+    <li><div><span class="who system">system</span><b>Queue, never send inline.</b> Each notification queues one e-mail. Four events use the editable templates in System settings instead of the generic wording: ticket received, ticket resolved (with the notes), new account, password reset request.</div></li>
+    <li><div><span class="who system">system</span><b>Send</b> up to five queued messages on each page load, which is instant against a local server. A failure is retried three times, then marked failed with the error; after a failure the page-load sending backs off for five minutes so a dead mail server never slows the site.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Reliability:</b> schedule <code>cron/send-mail.php</code> in Task Scheduler to clear backlogs when nobody is using the site. System settings › E-mail delivery shows status, queue counts, a "Send test e-mail to me" button, "Retry failed", and the last ten deliveries.</div></li>
+  </ol>
+  <h3>Who is told about what</h3>
+  <div class="tblwrap"><table class="rec">
+    <tr><th>Event</th><th>Recipients</th></tr>
+    <tr><td>New ticket</td><td>Helpdesk admins ("refer it to a Ketua Unit"); submitter by e-mail only (confirmation)</td></tr>
+    <tr><td>Priority set / status / notes</td><td>Submitter and followers; the assignee for status changes</td></tr>
+    <tr><td>Comment</td><td>From the submitter: the assignee, or all IT admins if unassigned, plus followers. From an admin: submitter, followers and assignee. Internal note: the assignee only</td></tr>
+    <tr><td>Referred / Marked Resolved / Checked</td><td>Referred: the Ketua Unit and the submitter. Resolved: the ticket's Ketua Unit ("waiting for a Ketua Unit to check it"), with the priority. Checked: the Ketua Bahagian ("please finish it")</td></tr>
+    <tr><td>Checked and finished / sent back</td><td>Finished: submitter (in-app and e-mail), followers, PIC and Ketua Unit. Checked only: the Ketua Bahagian ("please finish it"). Sent back: the PIC and the Ketua Unit, with the note</td></tr>
+    <tr><td>Assigned / reassigned</td><td>The new assignee ("You have been assigned…"); submitter and followers</td></tr>
+    <tr><td>Reopened</td><td>Department admins and the previous assignee</td></tr>
+    <tr><td>Merged</td><td>The duplicate's submitter and followers</td></tr>
+    <tr><td>Overdue / Too late</td><td>Department admins / the Ketua Bahagian (and an acting Ketua Bahagian), once per ticket, with the priority and how far past target</td></tr>
+    <tr><td>On Hold / off hold</td><td>Submitter and followers, with the reason</td></tr>
+    <tr><td>With Vendor / back from vendor</td><td>Submitter, followers and the assignee, with the vendor, reference and expected date</td></tr>
+    <tr><td>Account created</td><td>The new person (welcome, in-app and template e-mail)</td></tr>
+    <tr><td>Password reset requested</td><td>The account holder by template e-mail; department admins in-app</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 10 ACCOUNTS ============================ -->
+<section class="flow" id="accounts">
+  <h2><span class="n">10</span>Accounts and passwords</h2>
+  <p class="intro">Nobody registers themselves. IT Admins create User accounts (for their own department, or for everyone in the central helpdesk model); Ketua Bahagian accounts (role superadmin) create Admin, Ketua Unit, PIC, vendor and Ketua Bahagian accounts. With REST API MBAS switched on, staff accounts also create themselves at the first sign-in, as Users. The first Ketua Bahagian comes from <code>schema.sql</code>.</p>
+  <h3>Creating an account</h3>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Add user</b> (or <span class="who super">ketua bahagian</span> Add admin): full name, e-mail, phone, department. For an Admin the department is locked to their own. The e-mail must be unique; the username is derived from it.</div></li>
+    <li><div><span class="who system">system</span><b>Generate a temporary password</b>, store its hash, flag the account "must change password", set its language to the creator's current language, and audit "Added user account".</div></li>
+    <li><div><span class="who admin">admin</span><b>See the temporary password once</b> in a gold notice on screen, to pass on to the person. The person also gets the "New account created" e-mail and a welcome notification.</div></li>
+    <li><div><span class="who user">new person</span><b>First sign-in</b> goes straight to Profile to set a real password, which must meet the minimum length in System settings.</div></li>
+  </ol>
+  <h3>Ketua Bahagian accounts and the acting Ketua Bahagian</h3>
+  <ol class="steps">
+    <li><div><span class="who super">ketua bahagian</span><b>Manage admins lists Admins and the Ketua Bahagian together</b>, with a Role choice when adding or editing. Any number of the Ketua Bahagian is allowed; two (head and deputy) is the recommended setup so leave never blocks confirmation.</div></li>
+    <li><div><span class="who system">system</span><b>Safeguards:</b> nobody can change their own role or deactivate themselves, and the last active Ketua Bahagian can be neither demoted nor deactivated, so the system can never be left without one.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Acting Ketua Bahagian.</b> On the Ketua Unit page, "Make acting Ketua Bahagian" gives one Ketua Unit every Ketua Bahagian power while the head is away: the Ketua Bahagian dashboard with the Admin's desk, finishing tickets, accounts, settings and the audit log. The person keeps their own role and unit, so their referred tickets still reach them, and their menu shows the extra sections. "Remove acting Ketua Bahagian" takes it back. Both actions are written to the audit log, and the too-late alerts reach the acting head as well.</div></li>
+  </ol>
+  <h3>Changing a role</h3>
+  <ol class="steps">
+    <li><div><span class="who super">ketua bahagian</span><b>Pick the new role</b> from the list on the person's row in any account page, and confirm. This is how a staff member who signed in through REST API MBAS becomes an Admin, a Ketua Unit or a PIC. Vendor accounts are not in the list, because a vendor belongs to a company and not to the council.</div></li>
+    <li><div><span class="who system">system</span><b>Move and record.</b> An IT role moves the account to Bahagian Teknologi Maklumat. The change is audited with the old and new role, and the person is told "Your role in eTiket is now …". Their menu changes at the next page load.</div></li>
+    <li><div><span class="who system">system</span><b>Safeguards.</b> Nobody can change their own role, and the last active Ketua Bahagian cannot be moved to another role.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Tick the systems</b> a new PIC or Ketua Unit looks after by editing the account. Those ticks decide whose name comes first when a ticket is referred or assigned.</div></li>
+  </ol>
+  <h3>Editing, deactivating, reactivating</h3>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Edit</b> name, phone and (Ketua Bahagian only) department. E-mail cannot change.</div></li>
+    <li><div><span class="who admin">admin</span><b>Deactivate</b> asks for confirmation; the person can no longer sign in and is no longer offered as an assignee. Nobody can deactivate their own account. <b>Activate</b> is one click.</div></li>
+  </ol>
+  <h3>Forgot password</h3>
+  <ol class="steps">
+    <li><div><span class="who user">anyone</span><b>Enter a username or e-mail</b> on the Forgot password page. The response is the same whether or not the account exists.</div></li>
+    <li><div><span class="who system">system</span><b>If it exists and is active:</b> audit the request, e-mail the "Password reset request" template to the account holder, and notify the department's admins to issue a temporary password from Manage users.</div></li>
+  </ol>
+  <h3>Profile</h3>
+  <ol class="steps">
+    <li><div><span class="who user">everyone</span><b>Change name, phone and language;</b> e-mail, username, role and department are read-only. Change password requires the current one, the new one twice, and the minimum length; it clears the "must change" flag and is audited.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 11 SETTINGS ============================ -->
+<section class="flow" id="settings">
+  <h2><span class="n">11</span>System settings</h2>
+  <p class="intro">Everything here applies to every department, so it is Ketua Bahagian only and gold. Each panel saves on its own and is audited.</p>
+  <ol class="steps">
+    <li><div><span class="who super">ketua bahagian</span><b>Vendors.</b> The outside companies a ticket can be passed to: name, contact person, e-mail and phone. Deactivating one hides it from the ticket page but keeps the history of tickets that went to them. Each system can name its default vendor, which is pre-selected when a ticket of that system goes With Vendor.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Systems and modules.</b> Add a system by name (it starts with a "General" module), add or remove modules under each system, toggle a system on or off, and remove one while nothing refers to it. Disabled systems disappear from the submit form, and the dashboard's health panel lists them.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Departments and ticket codes.</b> Type a new department's name and the system proposes its ticket code as you type: initials for a multi-word name ("Jabatan Perancangan Bandar" gives <code>JPB</code>), the first three letters of a single word, and a digit added if the code is taken. The Ketua Bahagian can overwrite it with the council's official abbreviation. Codes are 2 to 5 letters or digits and unique. Once the first ticket has been issued under a code it is <b>locked</b>, so references already quoted in e-mails and on paper stay valid; the name can still be edited.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Support model.</b> Central IT helpdesk (default: one IT team, every Admin sees every department) or per-department IT teams. Ticket numbers keep the submitter's department code either way.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Security policy.</b> Fixed by council policy and shown read-only: 12-character minimum password, 15-minute session timeout, and no auto-close, so every resolved ticket waits for a Ketua Bahagian to verify and finish it. Only the support model (central IT helpdesk or per-department) and the delegation switch are editable here. <b>Delegation to Ketua Unit:</b> "Ketua Unit may manage operational settings and accounts" lets every Ketua Unit open the vendor, system and module, service-level, keyword and PIC and vendor account pages while the Ketua Bahagian is away; security policy, Admin and Ketua Unit accounts and the audit log stay with the Ketua Bahagian. There is no two-factor step. The sign-in source (eTiket password, Active Directory, or REST API MBAS) is chosen here, with a live check that the API answers.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Staff list (HR).</b> Upload the staff list from Bahagian Sumber Manusia as CSV or Excel. Columns are found by their headings in any order: No. Staf, Nama, Jabatan, Bahagian. The panel shows how many staff are in the list and how many User accounts still sit on a whole Jabatan.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Bahagian codes (MySTAFF).</b> Every Jabatan and Bahagian code that REST API MBAS has sent, with the name it came with and the Bahagian eTiket uses for it. Codes marked Not set are waiting for a choice.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Service-level targets.</b> Response and resolution hours for each priority, and the number of hours past the resolution target before the Ketua Bahagian is alerted that a ticket is too late (default 24).</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Priority keywords.</b> Add a word or phrase with a priority, enable, disable or delete. Around fifty are seeded in English and Malay. Whole words only, any case.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>E-mail delivery.</b> Status, queue counts, test message, retry failed, last ten deliveries. Server details live in <code>config/config.php</code>.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Notification templates.</b> Edit the subject and body of the four e-mail templates using placeholders such as <code>{name}</code>, <code>{ticket_id}</code>, <code>{resolution}</code>.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 12 AUDIT ============================ -->
+<section class="flow" id="audit">
+  <h2><span class="n">12</span>Audit log and exports</h2>
+  <ol class="steps">
+    <li><div><span class="who system">system</span><b>Every consequential action writes one audit row:</b> who, what, the target (a ticket number, a person's name, "Security settings"), the department, the IP address and the time. Sign-ins and sign-outs, ticket changes, account changes, keyword changes, settings, test e-mails and CSV exports are all included.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Audit log page:</b> search by user, action, target or department; the 500 most recent on screen; Export CSV for everything matching. Entries are stored in English as the system of record and are not translated.</div></li>
+    <li><div><span class="who admin">admin</span><b>Ticket export</b> from Manage tickets: the current search, status and "assigned to me" filters, with a column each for overdue, too late and reopen count, description and resolution notes. Excel opens it correctly because the file carries a UTF-8 marker.</div></li>
+    <li><div><span class="who admin">admin</span><b>Report downloads</b> from the two report pages: Excel (.xlsx) and PDF of the whole report, with every ticket of the period, the time to fix in hours and whether it was fixed late. Each download is audited with the period and the number of rows.</div></li>
+  </ol>
+</section>
+
+<!-- ============================ 13 REPORTS ============================ -->
+<section class="flow" id="reports">
+  <h2><span class="n">13</span>Reports</h2>
+  <p class="intro">Manage tickets shows tickets one by one, and the dashboard shows what needs doing today. Reports answers the management questions, on two pages under the Laporan menu: the <b>ticket report</b> (how many tickets came in during a period, how fast they were fixed, where they came from, who handled them) and the <b>vendor report</b> (what was passed to outside companies and how long it stayed with them). Tickets are counted by the date they were submitted.</p>
+  <h3>Ticket report</h3>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Choose the period.</b> From and Until dates, an optional system, or one of the shortcuts: Last 30 days, This month, Last month, This year. The page opens on the last 30 days.</div></li>
+    <li><div><span class="who system">system</span><b>One sentence first.</b> Under the period the page says, in words, "In this period 50 tickets were received: 31 finished, 5 fixed and waiting to be checked, 14 still being worked on", so the reader has the answer before reading any table.</div></li>
+    <li><div><span class="who system">system</span><b>Ticket volume.</b> Tickets per day, or per week when the period is long, with a note on any spike, and the open tickets by Bahagian. Eight summary cards follow: received, finished, waiting to be checked, still being worked on, average time to fix, the share fixed within target, reopened by the submitter, passed to a vendor.</div></li>
+    <li><div><span class="who system">system</span><b>Where the tickets stand.</b> By status and by priority, month by month when the period covers more than one month, and the <b>ticket list</b>: every ticket of the period with its system, module, Bahagian, Ketua Unit, who handled it, when it was fixed and closed, the time to fix, and late tickets in red.</div></li>
+    <li><div><span class="who system">system</span><b>Where the tickets come from and who handled them.</b> By Bahagian, by system and by module; by Ketua Unit, by PIC, by vendor and by submitter. Each row shows received, fixed, fixed late and the average time to fix. The secondary tables are folded under "More detail".</div></li>
+    <li><div><span class="who admin">admin</span><b>Take it away.</b> Download Excel gives the whole report as a workbook with one sheet per section; Download PDF gives the same report laid out for paper with page numbers; Print lays the page out without the menu and filters. Both downloads are made by eTiket itself, with no outside library or service.</div></li>
+  </ol>
+  <h3>Vendor report</h3>
+  <ol class="steps">
+    <li><div><span class="who admin">admin</span><b>Same period controls.</b> The page counts the tickets passed to a vendor in the period, how many are still with a vendor, how many came back, how many came back late, the total and average time with vendors, and how many vendors were involved.</div></li>
+    <li><div><span class="who system">system</span><b>By vendor and by system</b>, then every ticket that went to a vendor: system, module, where it came from, when it was opened, sent, returned and closed, and the time it spent with the vendor.</div></li>
+    <li><div><span class="who admin">vendor</span><b>A vendor sees its own tickets only.</b> A vendor account opens the vendor report for the tickets passed to its company, without the figures of other vendors, and can download the same Excel and PDF.</div></li>
+  </ol>
+  <h3>How the figures are counted</h3>
+  <div class="tblwrap"><table class="rec">
+    <tr><th>Figure</th><th>Meaning</th></tr>
+    <tr><td>Finished</td><td>Status Closed: the Ketua Unit (or the Ketua Bahagian) checked the fix, finished the ticket and informed the submitter</td></tr>
+    <tr><td>Waiting to be checked</td><td>Status Resolved or Verified: the fix is done, the check or the finish is not</td></tr>
+    <tr><td>Time to fix</td><td>From submission to the moment the PIC or vendor marked it Resolved, without the time On Hold or With Vendor</td></tr>
+    <tr><td>Fixed late</td><td>Time to fix is longer than the resolution target of the ticket's priority</td></tr>
+    <tr><td>Time with vendor</td><td>From the moment the ticket was passed to the vendor until the vendor sent it back, or until now if it is still with them</td></tr>
+    <tr><td>Merged duplicates</td><td>Counted as received only, so one outage reported twice is not counted as fixed twice</td></tr>
+  </table></div>
+  <div class="note">Green marks a good figure, amber marks tickets that are waiting, and red marks what needs attention. A late count above zero is red in every table, so the Bahagian and the system behind a poor month can be found at a glance.</div>
+  <div class="note gold">Who sees what: the ticket report is for the Admin, the Ketua Bahagian (and an acting Ketua Bahagian) and each Ketua Unit for the tickets referred to them; the vendor report is for the Admin, the Ketua Bahagian and the vendor itself. PICs and Users have no Reports menu and are sent back to their dashboard if they type the address.</div>
+</section>
+
+<!-- ============================ 14 PLACEMENT ============================ -->
+<section class="flow" id="placement">
+  <h2><span class="n">14</span>Placing staff in their Bahagian</h2>
+  <p class="intro">A ticket is numbered and reported by the submitter's Bahagian, so an account that sits on a whole Jabatan gives the wrong ticket number. REST API MBAS only returns a staff profile after that person has signed in with the right password. It cannot look a person up by staff number and it cannot list staff. eTiket therefore works out the Bahagian at sign-in, from four sources in this order.</p>
+  <div class="tblwrap"><table class="rec">
+    <tr><th>Order</th><th>Source</th></tr>
+    <tr><td>1. Staff list (HR)</td><td>The uploaded list gives the Bahagian for a staff number. It wins over everything the API says.</td></tr>
+    <tr><td>2. Codes</td><td>The profile's <code>department_code</code> and <code>division_code</code>, as a pair, if eTiket has seen that pair before or the Ketua Bahagian has set it.</td></tr>
+    <tr><td>3. Names</td><td>The profile's <code>department</code> and <code>division</code> matched to the organisation chart. Case, punctuation, "&amp;" against "dan", short forms such as BHG and JAB, and the leading word are ignored. A Bahagian inside the person's own Jabatan is tried first, and an exact name before a name that only contains the other.</td></tr>
+    <tr><td>4. Fallback</td><td>The Jabatan alone, or the default department in <code>config.php</code> when nothing is recognised.</td></tr>
+  </table></div>
+  <ol class="steps">
+    <li><div><span class="who system">system</span><b>Learn the codes.</b> When a Bahagian is found by name, its code pair is stored. The next person with the same codes is placed without any name matching, even if their profile carries no names at all.</div></li>
+    <li><div><span class="who system">system</span><b>Keep what could not be placed.</b> A code pair whose Bahagian was not recognised is stored as Not set, and the person lands on their Jabatan for now.</div></li>
+    <li><div><span class="who super">ketua bahagian</span><b>Set or correct a code</b> in System settings › Bahagian codes (MySTAFF). A choice made by hand is never overwritten by the automatic matching.</div></li>
+    <li><div><span class="who system">system</span><b>Place again at the next sign-in.</b> A User account still on a whole Jabatan is placed again every time the person signs in, so a new code setting or a new staff list takes effect without anyone editing the account.</div></li>
+    <li><div><span class="who system">system</span><b>Write down what the API said.</b> Each placement adds a line to the audit log that begins "MySTAFF:", with the codes and names received and where the person was put, for example <code>department=JABATAN KEWANGAN; division=BHG. HASIL → Jabatan Kewangan · Bahagian Hasil (bahagian)</code>.</div></li>
+  </ol>
+  <div class="note">Only User accounts are moved. Admins, Ketua Unit, PICs and the Ketua Bahagian stay in Bahagian Teknologi Maklumat, and a person the helpdesk has already put in a Bahagian is left there.</div>
+  <div class="note gold">The field names were checked against the REST API MBAS specification (version 1.5.2) on 29 September 2026. The staff profile carries <code>department_code</code>, <code>department</code>, <code>division_code</code> and <code>division</code>, taken from the HR staff record, and eTiket reads exactly those. The specification marks all four as optional, so a member of staff whose record has no Bahagian arrives without one. The first real sign-ins, and their "MySTAFF:" lines, will show how complete the records are, and the staff list from Bahagian Sumber Manusia covers the gaps.</div>
+  <div class="note">REST API MBAS has seven functions in all: sign up, log in, log out, profile, MySTAFF verify, MySTAFF status and system information. None of them lists the Bahagian or finds a member of staff by number, which is why the Bahagian is only known after the person's first sign-in. The identity card number in the profile is never stored by eTiket.</div>
+</section>
+
+<!-- ============================ 15 DATA ============================ -->
+<section class="flow" id="data">
+  <h2><span class="n">15</span>What the database holds</h2>
+  <p class="intro">Eighteen tables, all created by <code>schema.sql</code>. The ones a ticket touches most:</p>
+  <div class="tblwrap"><table class="rec">
+    <tr><th>Table</th><th>Holds</th></tr>
+    <tr><td>tickets</td><td>Reference, system, module, priority (nullable), the keyword-rule suggestion, status, reopen count, merged_into, submitter, department, assignee, description, resolution, screenshot path, attached file path and name, who set the priority and when, who resolved it and when, who confirmed closure and when</td></tr>
+    <tr><td>ticket_history</td><td>The timeline: one row per change with actor and time</td></tr>
+    <tr><td>ticket_comments</td><td>The conversation on a ticket: author, text, internal flag, time</td></tr>
+    <tr><td>ticket_followers</td><td>People following a ticket they did not submit (after a merge)</td></tr>
+    <tr><td>vendors</td><td>Outside companies: name, contact, e-mail, phone, active flag. Tickets record vendor, reference, expected date and time spent with the vendor</td></tr>
+    <tr><td>departments</td><td>Name, short code for ticket numbers, the Jabatan it belongs to, and the running counter</td></tr>
+    <tr><td>users · user_systems</td><td>Name, username, e-mail, hashed password, staff ID, role (user, pic, ketua_unit, vendor, admin, superadmin), department, vendor company for vendor accounts, status, must-change flag, language, the acting Ketua Bahagian flag for a Ketua Unit; and the systems each PIC and Ketua Unit handles</td></tr>
+    <tr><td>staff_directory · mystaff_codes</td><td>The uploaded HR staff list (staff number, name, Bahagian); and the Jabatan and Bahagian codes received from REST API MBAS with the Bahagian each one stands for</td></tr>
+    <tr><td>priority_rules</td><td>Keyword suggestion rules</td></tr>
+    <tr><td>notifications · mail_queue</td><td>The inbox rows and the outgoing e-mail queue</td></tr>
+    <tr><td>settings · notification_templates · systems · modules</td><td>Policy values, e-mail templates, and the systems with their modules</td></tr>
+    <tr><td>audit_log</td><td>The system of record for who did what</td></tr>
+  </table></div>
+  <p style="margin-top:14px">Reference numbers, timeline notes and audit entries are written once and never rewritten. Everything shown in Bahasa Melayu is translated at display time from an English key, which is why old notifications and timeline entries appear in whichever language the reader has chosen today.</p>
+</section>
+
+<footer>
+  Demo accounts: <code>user</code>, <code>admin</code>, <code>ketuaunit</code>, <code>pic</code>, <code>vendor</code>, <code>superadmin</code>, password <code>password</code>, while the sign-in source is the eTiket password. The demonstration holds 50 tickets over four months in every status; they are invented for the presentation and are not real performance figures. <code>php cron\demo-data.php</code> adds them and <code>--remove</code> takes them out. The README in the project folder covers configuration, the mail server and how to adapt each part.
+</footer>
+</div>
